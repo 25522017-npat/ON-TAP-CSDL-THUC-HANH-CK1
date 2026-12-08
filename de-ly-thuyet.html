@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đề lý thuyết cuối kỳ 2020 → 2025 + lời giải – Ôn thi CSDL cuối kỳ</title>
+<meta name="description" content="8 mã đề thi lý thuyết cuối kỳ Cơ sở dữ liệu (UIT) 2020-2025 chép nguyên văn, lời giải RBTV, SQL đã chạy thật trên SQL Server, phụ thuộc hàm giải từng bước.">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="exam" data-page="delt">
+<script src="assets/shell.js"></script>
+
+<main class="exam-main">
+  <div class="exam-head">
+    <p class="kicker">Lý thuyết · Đề thi cuối kỳ học kỳ I các năm</p>
+    <h1>Đề lý thuyết cuối kỳ 2020 → 2025</h1>
+    <p class="lede">8 mã đề thật của Khoa Hệ thống Thông tin, mỗi đề 90 phút, không dùng tài liệu. Đề được chép nguyên văn, lời giải từng câu ẩn sẵn bên dưới.</p>
+    <div class="howto">
+      <b>Cách học:</b> chọn một đề, bấm giờ 90 phút và tự làm ra giấy, xong mới mở lời giải để đối chiếu.
+      Lời giải SQL đã <b>chạy thật trên SQL Server</b> với dữ liệu mẫu tự tạo, cố ý có các ca dễ sai (hòa nhau, giá trị đúng bằng ngưỡng, khách đặt đủ nhưng qua 2 lần);
+      câu c, e, f có thêm cách viết khác cho cùng kết quả. Câu 2 được tính tự động từng bước theo thuật toán slide Chương 6.
+      Phần <i>gợi ý chia điểm</i> là tự đề xuất, <b>không phải barem chính thức</b>.
+    </div>
+    <div class="exam-toc" id="pick"></div>
+  </div>
+  <div id="exam"></div>
+  <p class="foot">Lời giải tham khảo, không phải đáp án chính thức của khoa. Đề thi thuộc Khoa Hệ thống Thông tin – Trường ĐH Công nghệ Thông tin, ĐHQG-HCM.</p>
+</main>
+
+<script src="assets/fd.js"></script>
+<script src="assets/fd-ui.js"></script>
+<script src="assets/exams-lt.js"></script>
+<script>
+(function () {
+  'use strict';
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const d = x => String(Math.round(x * 100) / 100);
+  const ex = EXAMS_LT.find(e => e.id === location.hash.slice(1)) || EXAMS_LT[EXAMS_LT.length - 1];
+  const S = SCHEMAS[ex.schema];
+  addEventListener('hashchange', () => location.reload());
+
+  document.getElementById('pick').innerHTML = EXAMS_LT.slice().reverse().map(e =>
+    `<a href="#${e.id}"${e === ex ? ' class="on" aria-current="true"' : ''}>${e.year.replace(/^20(\d\d)-20(\d\d)$/, '20$1–$2')} · ${e.ma}</a>`).join('') +
+    '<button type="button" class="toggle-all">Mở tất cả lời giải</button>';
+
+  const barem = items => `<details class="out"><summary>Gợi ý chia điểm (tự đề xuất)</summary><ul class="barem">${items.map(x => `<li>${x}</li>`).join('')}</ul></details>`;
+  const sol = inner => `<details class="sol"><summary>Xem lời giải</summary><div class="sol-in">${inner}</div></details>`;
+  const code = s => `<pre class="code"><code class="sql">${esc(s)}</code></pre>`;
+  const split = p => p === 1.25 ? [0.5, 0.5, 0.25] : p === 1 ? [0.25, 0.5, 0.25] : [0.25, 0.25, 0.25];
+
+  const rb = ex.parts.find(p => p.kind === 'rbtv'), sqls = ex.parts.filter(p => p.kind === 'sql'), fd = ex.parts.find(p => p.kind === 'fd');
+  const c1 = rb.pts + sqls.reduce((s, p) => s + p.pts, 0), c2 = fd.asks.reduce((s, a) => s + a.pts, 0);
+
+  let h = `<h2 class="exam-title">Đề thi cuối học kỳ I (${ex.year}) – ${ex.ma} <small class="muted">· ${ex.time} phút</small></h2>`;
+  h += `<section class="part" id="cau1"><h2>Câu 1 <small class="muted">(${d(c1)} điểm)</small></h2><p>${esc(S.intro)}</p><div class="card rels">` +
+    S.rels.map(r => `<p><b>${r.ten}</b> (${r.attrs.map(a => r.pk.includes(a) ? `<u>${a}</u>` : a).join(', ')})<br><i>Tân từ:</i> ${esc(r.tanTu)}</p>`).join('') +
+    (S.note ? `<p class="muted">${esc(S.note)}</p>` : '') + '</div>';
+
+  const [b1, b2, b3] = rb.pts === 2 ? [0.25, 0.75, 1] : [0.25, 0.5, 0.75];
+  h += `<article class="q" id="q1.1"><div class="q-de"><span class="q-id">1.1</span><div>${esc(rb.q)} <span class="muted">(${d(rb.pts)} điểm)</span>` +
+    `<p class="rb-stmt">${esc(rb.rb)}</p><p class="muted">${esc(rb.luuY)}</p></div></div>` +
+    sol(`<div class="blk-h">Bối cảnh</div><p>${rb.sol.boiCanh}</p>` +
+      `<div class="blk-h">Nội dung</div><div class="trace">${esc(rb.sol.noiDung)}</div>` +
+      `<div class="blk-h">Bảng tầm ảnh hưởng</div><table class="mini"><tr><th></th><th>Thêm</th><th>Xóa</th><th>Sửa</th></tr>` +
+      rb.sol.bang.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('') + '</table>' +
+      `<div class="giai"><b>Giải thích.</b><ul>${rb.sol.ghiChu.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` +
+      barem([`Bối cảnh đủ các quan hệ: ${b1}đ`, `Nội dung đúng ký hiệu ∀/∃, đúng điều kiện nối và điều kiện ràng buộc: ${b2}đ`, `Bảng tầm ảnh hưởng đúng từng dòng (ghi rõ thuộc tính ở cột Sửa): ${b3}đ`])) + '</article>';
+
+  h += `<h3 class="sub">1.2. Thực hiện các câu truy vấn sau bằng ngôn ngữ SQL <span class="muted">(${d(sqls.reduce((s, p) => s + p.pts, 0))} điểm)</span></h3>`;
+  for (const p of sqls) {
+    const B = BAREM_SQL[p.dang];
+    h += `<article class="q" id="q${p.id}"><div class="q-de"><span class="q-id">${p.id.slice(-1)}</span><div>${esc(p.q)} <span class="muted">(${d(p.pts)}đ)</span></div></div>` +
+      sol(`<div class="blk-h">Lời giải</div>${code(p.sol)}` +
+        p.alt.map((a, i) => `<div class="blk-h">Cách viết khác${p.alt.length > 1 ? ' ' + (i + 1) : ''} (cùng kết quả trên dữ liệu mẫu)</div>${code(a)}`).join('') +
+        `<div class="giai"><b>Giải thích.</b> ${esc(p.note)}</div><div class="tags"><span class="tag">Dạng: ${B.ten}</span></div>` + barem(B.y)) + '</article>';
+  }
+  h += '</section>';
+
+  h += `<section class="part" id="cau2"><h2>Câu 2 <small class="muted">(${d(c2)} điểm)</small></h2><p>${esc(fd.q).replace(/\n/g, '<br>')}</p>` +
+    (/f1:/.test(fd.q) ? '' : `<p class="muted">Lời giải đánh số ${FD.fmt(fd.F)} theo thứ tự trong F.</p>`);
+  for (const a of fd.asks) {
+    let body, bl;
+    if (a.type === 'member') {
+      body = FDUI.member(fd.F, a.X, a.Y);
+      bl = [`Tính đúng bao đóng ${a.X}⁺ (ghi từng bước dùng phụ thuộc hàm nào): ${d(a.pts - 0.25)}đ`, 'Kết luận có / không thuộc F⁺ và giải thích: 0.25đ'];
+    } else if (a.type === 'keys') {
+      body = FDUI.keys(fd.U, fd.F).html;
+      const [x, y, z] = split(a.pts);
+      bl = [`Xác định đúng N, T, TG: ${x}đ`, `Xét các tập con của TG, tính bao đóng đúng, loại tập chứa khóa: ${y}đ`, `Kết luận đủ và đúng mọi khóa: ${z}đ`];
+    } else {
+      body = FDUI.nf(fd.U, fd.F, a.type);
+      const [x, y, z] = split(a.pts);
+      bl = [`Tìm khóa, chỉ ra thuộc tính khóa / không khóa: ${x}đ`, `Chỉ ra phụ thuộc hàm vi phạm (hoặc chứng minh không có): ${y}đ`, `Kết luận dạng chuẩn: ${z}đ`];
+    }
+    h += `<article class="q" id="q${a.id}"><div class="q-de"><span class="q-id">${a.id}</span><div>${esc(a.q)} <span class="muted">(${d(a.pts)} điểm)</span></div></div>` +
+      sol(body + barem(bl)) + '</article>';
+  }
+  h += '</section>';
+  document.getElementById('exam').innerHTML = h;
+  document.title = `Đề lý thuyết ${ex.year} – ${ex.ma} + lời giải – Ôn thi CSDL cuối kỳ`;
+})();
+</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -229,6 +229,12 @@ pre.msg { margin: 2px 0; font-size: 12.8px; background: var(--panel-2); border: 
 .tag { font: 600 12px var(--font); background: var(--accent-soft); color: var(--accent); padding: 2px 9px; border-radius: 99px; }
 table.cov td:first-child { font-family: var(--mono); font-size: 13.5px; }
 table.cov a { margin-right: 8px; font-variant-numeric: tabular-nums; }
+.exam-toc a.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.exam-title { font-size: 22px; margin: 18px 0 0; }
+.rels p { margin: 10px 0; } .rels u { text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.rb-stmt { font-style: italic; border-left: 3px solid var(--accent); padding-left: 10px; margin: 8px 0 4px; }
+ul.barem { margin: 4px 0 8px; padding-left: 20px; font-size: 14.5px; }
+tr.muted td { color: var(--muted); }
 .foot { text-align: center; color: var(--muted); font-size: 13.5px; padding: 26px 16px 40px; border-top: 1px solid var(--line); }
 
 /* ---------- trang chủ + trang nội dung mới ---------- */
