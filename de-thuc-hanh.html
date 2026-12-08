@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đề thực hành cuối kỳ các năm + lời giải – Ôn thi CSDL cuối kỳ</title>
+<meta name="description" content="11 mã đề thi thực hành Cơ sở dữ liệu (UIT): HK1 2024-2025, HK1 2023-2024 và đề mẫu Bài thực hành số 10, chép nguyên văn, lời giải T-SQL đã chạy thật trên SQL Server, lệnh thử ràng buộc, file .sql tải về.">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="exam" data-page="deth">
+<script src="assets/shell.js"></script>
+
+<main class="exam-main">
+  <div class="exam-head">
+    <p class="kicker">Thực hành · Đề thi cuối kỳ các năm</p>
+    <h1>Đề thực hành cuối kỳ</h1>
+    <p class="lede">11 mã đề thật: 6 mã đề HK1 2024-2025 (75 phút), Đề số 2 HK1 2023-2024 và 4 đề mẫu trong Bài thực hành số 10 (60 phút). Đề được chép nguyên văn, lời giải từng câu ẩn sẵn bên dưới.</p>
+    <div class="howto">
+      <b>Cách học:</b> chọn một đề, bấm giờ và tự gõ lời giải vào SSMS, xong mới mở lời giải để đối chiếu.
+      Mọi lời giải đã <b>chạy thật trên SQL Server 2025</b> với dữ liệu mẫu tự tạo (cố ý có ca dễ sai: giá trị đúng bằng ngưỡng, hòa nhau, khác năm).
+      Mỗi ràng buộc có <i>lệnh thử</i>: một lệnh hợp lệ phải chạy được, một lệnh vi phạm phải bị chặn.
+      Muốn chạy cả đề một lần: bấm <i>Tải file lời giải .sql</i> của đề đó, mở bằng SSMS và nhấn F5.
+      Phần <i>gợi ý chia điểm</i> là tự đề xuất, <b>không phải barem chính thức</b>.
+      Đề có lời giải chạy được trên một CSDL khác: xem thêm <a href="de-thi.html">đề tổng hợp QLCF</a>.
+    </div>
+    <div class="exam-toc" id="pick"></div>
+  </div>
+  <div id="exam"></div>
+  <p class="foot">Lời giải tham khảo, không phải đáp án chính thức của khoa. Đề thi thuộc Khoa Hệ thống Thông tin – Trường ĐH Công nghệ Thông tin, ĐHQG-HCM.</p>
+</main>
+
+<script src="assets/exams-th.js"></script>
+<script>
+(function () {
+  'use strict';
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const d = x => String(Math.round(x * 1000) / 1000);
+  const ex = EXAMS_TH.find(e => e.id === location.hash.slice(1)) || EXAMS_TH[0];
+  const S = SCHEMAS_TH[ex.schema];
+  addEventListener('hashchange', () => location.reload());
+
+  const nhan = e => e.id.startsWith('t10') ? 'Tuần 10 · ' + e.ma : e.year.replace(/^20(\d\d)-20(\d\d)$/, '20$1–$2') + ' · ' + e.ma;
+  document.getElementById('pick').innerHTML = EXAMS_TH.map(e =>
+    `<a href="#${e.id}"${e === ex ? ' class="on" aria-current="true"' : ''}>${nhan(e)}</a>`).join('') +
+    '<button type="button" class="toggle-all">Mở tất cả lời giải</button>';
+
+  const sol = inner => `<details class="sol"><summary>Xem lời giải</summary><div class="sol-in">${inner}</div></details>`;
+  const code = s => `<pre class="code"><code class="sql">${esc(s)}</code></pre>`;
+  const barem = p => `<details class="out"><summary>Gợi ý chia điểm (tự đề xuất)</summary><ul class="barem">${BAREM_TH[p.dang].y.map(([t, k]) => `<li>${esc(t)}: ${d(k * p.pts)}đ</li>`).join('')}</ul></details>`;
+  const tag = p => `<div class="tags"><span class="tag">Dạng: ${esc(BAREM_TH[p.dang].ten)}</span></div>`;
+  const de = (p, nhanId) => `<div class="q-de"><span class="q-id">${nhanId}</span><div>${esc(p.q)} <span class="muted">(${d(p.pts)} điểm)</span></div></div>`;
+  const sum = ps => d(ps.reduce((s, p) => s + p.pts, 0));
+  const ddl = ex.parts.find(p => p.kind === 'ddl'), rbtv = ex.parts.filter(p => p.kind === 'rbtv'), qs = ex.parts.filter(p => p.kind === 'query');
+  const sub = id => ex.id === '2324-2' ? id.slice(1) : id;   // đề 2023-2024 đánh a, b, c…
+
+  let h = `<h2 class="exam-title">${esc(ex.head)}</h2><p class="muted">(${esc(ex.luat)})</p>` +
+    `<p><a class="btn" href="sql/th_${ex.id}.sql" download>Tải file lời giải .sql (DDL + dữ liệu mẫu + RBTV + truy vấn)</a></p>`;
+  if (ex.ghiChu.length) h += `<div class="howto"><b>Ghi chú về đề.</b><ul>${ex.ghiChu.map(g => `<li>${esc(g)}</li>`).join('')}</ul></div>`;
+
+  h += `<section class="part" id="luocdo"><h2>Lược đồ CSDL</h2><p>Cho lược đồ cơ sở dữ liệu “${esc(S.ten)}” như sau:</p><div class="card rels">` +
+    S.rels.map(r => `<p><b>${r.ten}</b> (${r.attrs.map(a => r.pk.includes(a[0]) ? `<u>${a[0]}</u>` : a[0]).join(', ')})${r.mo ? `<br><span class="muted">${esc(r.mo)}</span>` : ''}</p>`).join('') +
+    '</div><div style="overflow-x:auto"><table class="schema"><tr><th>Quan hệ</th><th>Thuộc tính</th><th>Kiểu dữ liệu</th><th>Diễn giải</th></tr>' +
+    S.rels.map(r => r.attrs.map((a, i) => '<tr>' + (i ? '' : `<td class="rel" rowspan="${r.attrs.length}"><b>${r.ten}</b></td>`) +
+      `<td${r.pk.includes(a[0]) ? ' class="pk"' : ''}>${a[0]}</td><td>${esc(a[1])}</td><td>${esc(a[2])}</td></tr>`).join('')).join('') +
+    '</table></div>' + (ex.sub ? `<p><b>${esc(ex.sub)}</b></p>` : '') + '</section>';
+
+  h += `<section class="part" id="cau1"><h2>Câu 1 <small class="muted">(${d(ddl.pts)} điểm)</small></h2>` +
+    `<article class="q" id="q1">${de(ddl, '1')}` +
+    sol(`<div class="blk-h">Lời giải</div>${code(ddl.sol)}<div class="giai"><b>Giải thích.</b> ${esc(ddl.note)}</div>${tag(ddl)}${barem(ddl)}`) + '</article></section>';
+
+  h += `<section class="part" id="cau2"><h2>Câu 2 <small class="muted">(${sum(rbtv)} điểm)</small></h2><p>${esc(ex.c2)}</p>`;
+  for (const p of rbtv) {
+    const thu = p.tests.map((t, i) => {
+      const kq = t.fail ? 'phải <b>bị chặn</b> (báo lỗi)' : 'phải <b>chạy được</b>' + (t.kq ? ' – ' + esc(t.kq) : '');
+      return `<p class="muted">Lệnh thử ${i + 1}: ${kq}</p>${code(t.sql)}`;
+    }).join('');
+    h += `<article class="q" id="q${p.id}">${de(p, sub(p.id))}` +
+      sol(`<div class="blk-h">Lời giải</div>${code(p.sol)}` +
+        (p.bang ? `<div class="blk-h">Bảng tầm ảnh hưởng</div><table class="mini"><tr><th></th><th>Thêm</th><th>Xóa</th><th>Sửa</th></tr>` +
+          p.bang.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${esc(r[3])}</td></tr>`).join('') + '</table>' : '') +
+        `<div class="giai"><b>Giải thích.</b> ${esc(p.note)}</div>` +
+        `<details class="out"><summary>Thử ràng buộc (mỗi lệnh bọc BEGIN TRAN … ROLLBACK, không đổi dữ liệu)</summary>${thu}</details>` +
+        tag(p) + barem(p)) + '</article>';
+  }
+  h += '</section>';
+
+  h += `<section class="part" id="cau3"><h2>Câu 3 <small class="muted">(${sum(qs)} điểm)</small></h2><p>${esc(ex.c3)}</p>`;
+  for (const p of qs) {
+    const alt = p.alt || [];
+    h += `<article class="q" id="q${p.id}">${de(p, sub(p.id))}` +
+      sol(`<div class="blk-h">Lời giải</div>${code(p.sol)}` +
+        alt.map((a, i) => `<div class="blk-h">Cách viết khác${alt.length > 1 ? ' ' + (i + 1) : ''} (cùng kết quả trên dữ liệu mẫu)</div>${code(a)}`).join('') +
+        `<div class="giai"><b>Giải thích.</b> ${esc(p.note)}</div>${tag(p)}${barem(p)}`) + '</article>';
+  }
+  h += '</section>';
+  document.getElementById('exam').innerHTML = h;
+  document.title = `Đề thực hành ${ex.year} – ${ex.ma} + lời giải – Ôn thi CSDL cuối kỳ`;
+})();
+</script>
+<script src="assets/app.js"></script>
+</body>
+</html>
