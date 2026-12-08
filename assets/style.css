@@ -21,6 +21,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.65 var(
 a { color: var(--accent); }
 code, pre, kbd { font-family: var(--mono); font-size: .9em; }
 :not(pre) > code { background: var(--code-bg); padding: .1em .35em; border-radius: 4px; border: 1px solid var(--line); white-space: nowrap; }
+@media (max-width: 600px) { :not(pre) > code { white-space: normal; overflow-wrap: anywhere; } } /* đoạn code dài trong câu không đẩy tràn màn hình điện thoại */
 h1, h2, h3, h4 { line-height: 1.25; text-wrap: balance; }
 p, li { text-wrap: pretty; }
 .muted { color: var(--muted); }
@@ -235,6 +236,18 @@ table.cov a { margin-right: 8px; font-variant-numeric: tabular-nums; }
 .rb-stmt { font-style: italic; border-left: 3px solid var(--accent); padding-left: 10px; margin: 8px 0 4px; }
 ul.barem { margin: 4px 0 8px; padding-left: 20px; font-size: 14.5px; }
 tr.muted td { color: var(--muted); }
+.src { font-size: 13.5px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 8px; margin-top: 22px; }
+.calc .fc-lbl { display: block; font-size: 14.5px; margin: 0 0 4px; }
+.calc textarea { margin-bottom: 12px; }
+.calc #fc-out { overflow-x: auto; }
+.mx { display: inline-block; font: 600 12.5px var(--font); padding: 2px 9px; border-radius: 99px; white-space: nowrap; text-decoration: none; }
+.mx-chon { color: var(--kw); background: color-mix(in srgb, var(--kw) 14%, transparent); }
+.mx-ket { color: var(--ty); background: color-mix(in srgb, var(--ty) 14%, transparent); }
+.mx-taphop { color: var(--badb); background: color-mix(in srgb, var(--badb) 14%, transparent); }
+.mx-gomnhom { color: var(--okb); background: color-mix(in srgb, var(--okb) 14%, transparent); }
+.mx-phepchia { color: var(--fn); background: color-mix(in srgb, var(--fn) 14%, transparent); }
+.mx-nhieunhat { color: var(--warnb); background: color-mix(in srgb, var(--warnb) 16%, transparent); }
+table.matrix-dang td, table.matrix-dang th { text-align: center; }
 .foot { text-align: center; color: var(--muted); font-size: 13.5px; padding: 26px 16px 40px; border-top: 1px solid var(--line); }
 
 /* ---------- trang chủ + trang nội dung mới ---------- */

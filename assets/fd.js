@@ -117,8 +117,17 @@
     return [...new Set(ks)].sort((a, b) => a < b ? -1 : 1);
   }
 
+  // F gõ tự do cho máy tính PTH: "A→BC, BD -> E; G=>H", "F = {f1: AB → C}", cách nhau bằng , ; xuống dòng hoặc dấu cách.
+  // Vế phải không nuốt chữ của PTH sau: chỉ nối thêm "từ" nếu từ đó không đứng ngay trước mũi tên.
+  function parseF(text) {
+    const t = String(text || '').toUpperCase().replace(/-+>|=>|⇒|→/g, '>');
+    const side = s => [...new Set(s.replace(/\s+/g, ''))].join('');
+    return [...t.matchAll(/([A-Z]+(?:[ \t]+[A-Z]+)*)[ \t]*>[ \t]*([A-Z]+(?:[ \t]+(?![A-Z]+[ \t]*>)[A-Z]+)*)/g)]
+      .map(m => [side(m[1]), side(m[2])]);
+  }
+
   const fmt = F => F.map(([l, r], i) => `f${i + 1}: ${l} → ${r}`).join(', ');
 
-  const FD = { closure, isMember, keys, normalForm, rng, seedFromCode, randomF, parseKeys, fmt, subsets };
+  const FD = { closure, isMember, keys, normalForm, rng, seedFromCode, randomF, parseKeys, parseF, fmt, subsets };
   if (typeof module !== 'undefined' && module.exports) module.exports = FD; else root.FD = FD;
 })(this);

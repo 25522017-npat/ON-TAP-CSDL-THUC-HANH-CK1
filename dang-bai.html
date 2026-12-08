@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dạng bài cuối kỳ lý thuyết – Ôn thi CSDL cuối kỳ</title>
+<meta name="description" content="Khung đề lý thuyết cuối kỳ CSDL: ma trận dạng câu SQL của 8 đề 2020-2025, từ khóa trong đề → kỹ thuật SQL, mẫu trình bày RBTV, các bước giải câu phụ thuộc hàm, gợi ý chia 90 phút.">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="dangbai" data-toc>
+<script src="assets/shell.js"></script>
+
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Mục lục">
+  <p>Mục lục</p>
+  <a href="#khung"><b>1</b>Khung đề, điểm từng năm</a>
+  <a href="#matrix"><b>2</b>Ma trận dạng câu SQL</a>
+  <a href="#tukhoa"><b>3</b>Từ khóa → kỹ thuật SQL</a>
+  <a href="#mau-rbtv"><b>4</b>Mẫu trình bày RBTV</a>
+  <a href="#cau2"><b>5</b>Các bước Câu 2</a>
+  <a href="#thoigian"><b>6</b>Chia 90 phút</a>
+  <a href="#loi"><b>7</b>Lỗi hay mất điểm</a>
+  <a href="#them"><b>8</b>Đề luyện thêm</a>
+</nav>
+
+<main class="content">
+
+<div class="hero">
+  <p class="kicker">Lý thuyết · Dạng bài cuối kỳ</p>
+  <h1>Đề lý thuyết cuối kỳ ra những gì</h1>
+  <p class="lede">Rút ra từ 8 mã đề cuối kỳ học kỳ I các năm 2020-21, 2022-23, 2023-24, 2024-25. Đề có khung gần như cố định: biết trước dạng câu thì ôn trúng và làm nhanh hơn.</p>
+</div>
+
+<section class="lesson" id="khung">
+  <h2><span class="no">1</span>Khung đề và điểm từng năm</h2>
+  <p class="sum">Thi 90 phút, không dùng tài liệu, chiếm 50% điểm môn. Slide Chương 0 ghi cấu trúc dự kiến: SQL 6đ, RBTV không trigger 1.5đ, phụ thuộc hàm + dạng chuẩn 2.5đ.</p>
+  <div class="tbl-scroll"><table class="ref">
+    <tr><th>Câu</th><th>Nội dung</th><th>Ôn ở</th></tr>
+    <tr><td>1 (đề bài chung)</td><td>Một lược đồ CSDL 4–6 quan hệ kèm tân từ, khóa chính gạch dưới</td><td>–</td></tr>
+    <tr><td>1.1</td><td>Phát biểu chặt chẽ một RBTV: bối cảnh, nội dung, bảng tầm ảnh hưởng. Lưu ý: khóa chính không sửa được</td><td><a href="ly-thuyet.html#ch5">Ch5</a></td></tr>
+    <tr><td>1.2</td><td>6 câu truy vấn SQL a → f, mỗi câu 1 điểm</td><td><a href="ly-thuyet.html#ch4">Ch4</a></td></tr>
+    <tr><td>2</td><td>Cho R(U, F): X → Y có thuộc F<sup>+</sup>? Tìm tất cả các khóa. Dạng chuẩn cao nhất (hoặc “có đạt dạng chuẩn 2?”)</td><td><a href="ly-thuyet.html#ch6">Ch6</a></td></tr>
+  </table></div>
+  <p>Điểm từng phần trong 8 đề (lấy từ dữ liệu đề trên web):</p>
+  <div class="tbl-scroll" id="khung-tbl"></div>
+  <p class="src">Nguồn: slide Chương 0 tr. 4–5 (cấu trúc đề dự kiến, đánh giá); 8 đề lý thuyết cuối kỳ trên trang <a href="de-ly-thuyet.html">Đề lý thuyết các năm</a>.</p>
+</section>
+
+<section class="lesson" id="matrix">
+  <h2><span class="no">2</span>Ma trận dạng câu SQL a → f</h2>
+  <p class="sum">Mỗi ô là dạng của câu đó trong đề; bấm vào ô để mở đề, rê chuột (hoặc nhấn giữ) để xem câu hỏi gốc. Bấm tên dạng ở cột trái để xem cách giải.</p>
+  <div class="tbl-scroll" id="matrix-tbl"></div>
+  <div id="matrix-sum"></div>
+  <div class="note"><ul>
+    <li>Câu <b>e</b> luôn là phép chia “tất cả” – có mặt ở cả 8 đề. Câu <b>a, b</b> là chọn/kết bảng, thường có sắp xếp.</li>
+    <li>Câu <b>c, d</b>: một câu giao/hiệu (“cả … và …”, “nhưng không / chưa”) và một câu gom nhóm, thứ tự đổi theo năm.</li>
+    <li>Câu <b>f</b>: “nhiều nhất / ít nhất” (2020-21, 2023-24) hoặc gom nhóm + so sánh (“nhiều hơn 10 lượt”, “đặt hết vé”) ở 2022-23, 2024-25.</li>
+  </ul></div>
+</section>
+
+<section class="lesson" id="tukhoa">
+  <h2><span class="no">3</span>Từ khóa trong đề → kỹ thuật SQL</h2>
+  <p class="sum">Đọc đề, gạch chân các cụm dưới đây là biết ngay khung câu truy vấn.</p>
+  <div class="tbl-scroll"><table class="ref">
+    <tr><th>Trong đề có</th><th>Kỹ thuật</th><th>Xem</th></tr>
+    <tr><td>“… hoặc …”</td><td><code>OR</code> (đặt trong ngoặc), <code>IN ('…', '…')</code></td><td><a href="ly-thuyet.html#d-chon">a</a></td></tr>
+    <tr><td>“từ … đến …”</td><td><code>BETWEEN … AND …</code> – lấy cả hai đầu</td><td><a href="ly-thuyet.html#d-chon">a</a></td></tr>
+    <tr><td>“trên”, “lớn hơn” / “từ … trở lên”, “tối thiểu”</td><td><code>&gt;</code> / <code>&gt;=</code></td><td><a href="ly-thuyet.html#d-gomnhom">d</a></td></tr>
+    <tr><td>“trong năm 2024”, “tháng 12”, “sinh nhật trong tháng 12”</td><td><code>YEAR(cột) = 2024</code>, <code>MONTH(cột) = 12</code></td><td><a href="ly-thuyet.html#d-chon">a</a></td></tr>
+    <tr><td>“có chứa chữ …”, “tên bắt đầu bằng …”</td><td><code>LIKE N'%…%'</code>, <code>LIKE N'…%'</code></td><td><a href="ly-thuyet.html#d-chon">a</a></td></tr>
+    <tr><td>“sắp xếp theo … tăng / giảm dần”</td><td><code>ORDER BY … ASC / DESC</code></td><td><a href="ly-thuyet.html#d-chon">a</a></td></tr>
+    <tr><td>cột hiển thị và điều kiện ở hai bảng khác nhau (“của phòng có tên …”)</td><td>kết bảng theo khóa ngoại, n bảng → n − 1 điều kiện nối, <code>DISTINCT</code></td><td><a href="ly-thuyet.html#d-ket">b</a></td></tr>
+    <tr><td>“cả A và B”, “vừa … vừa …”, “đồng thời”</td><td><code>INTERSECT</code>, <code>IN … AND … IN</code>, <code>EXISTS</code></td><td><a href="ly-thuyet.html#d-taphop">c</a></td></tr>
+    <tr><td>“nhưng không”, “chưa”, “chưa từng”, “không có bất kỳ”</td><td><code>EXCEPT</code>, <code>NOT IN</code>, <code>NOT EXISTS</code></td><td><a href="ly-thuyet.html#d-taphop">c</a></td></tr>
+    <tr><td>“với mỗi”, “từng”, “thống kê”, “số lượng”, “tổng”</td><td><code>GROUP BY</code> + <code>COUNT</code> / <code>SUM</code></td><td><a href="ly-thuyet.html#d-gomnhom">d</a></td></tr>
+    <tr><td>điều kiện trên số đếm/tổng (“có số lượt … nhiều hơn 10”)</td><td><code>HAVING</code></td><td><a href="ly-thuyet.html#d-gomnhom">d</a></td></tr>
+    <tr><td>“kể cả … chưa có …”</td><td><code>LEFT JOIN</code> + <code>COUNT(cột bảng phải)</code></td><td><a href="ly-thuyet.html#d-gomnhom">d</a></td></tr>
+    <tr><td>“tất cả”, “đủ mọi”, “toàn bộ”</td><td>phép chia: <code>NOT EXISTS</code> lồng 2 lớp, hoặc <code>HAVING COUNT(DISTINCT …) = (SELECT COUNT(*) …)</code></td><td><a href="ly-thuyet.html#d-chia">e</a></td></tr>
+    <tr><td>“nhiều nhất”, “ít nhất”, “cao nhất”</td><td><code>HAVING … &gt;= ALL (…)</code>, <code>TOP 1 WITH TIES</code></td><td><a href="ly-thuyet.html#d-nhieunhat">f</a></td></tr>
+    <tr><td>“với mỗi phòng, … ít nhất”</td><td><code>&lt;= ALL</code> với truy vấn con lọc cùng phòng</td><td><a href="ly-thuyet.html#d-nhieunhat">f</a></td></tr>
+    <tr><td>“đã được đặt hết vé”, “đủ số lượng”</td><td>so số đếm/tổng với cột sức chứa của chính bộ đó trong <code>HAVING</code></td><td><a href="de-ly-thuyet.html#2425-1">2024-25 Đ1 f</a></td></tr>
+  </table></div>
+</section>
+
+<section class="lesson" id="mau-rbtv">
+  <h2><span class="no">4</span>Mẫu trình bày câu RBTV</h2>
+  <p class="sum">Ba phần, đủ cả ba mới được trọn điểm. Đọc kỹ ở <a href="ly-thuyet.html#ch5">Ch5</a>.</p>
+  <div class="trace"><b>Bối cảnh:</b> R1, R2
+
+<b>Nội dung:</b>   (chọn 1 trong các dạng hay gặp)
+  ∀t ∈ R1, ∃s ∈ R2: t.K = s.K ∧ (điều kiện)                      – tồn tại / liên thuộc tính liên quan hệ
+  ∀t ∈ R1: t.A ≤ COUNT(s ∈ R2 : s.K = t.K)(s.Khoa)              – đếm, “tối đa / tối thiểu”
+  ∀t ∈ R1: t.A = Σ(s ∈ R2 : s.K = t.K)(s.B)                     – thuộc tính tổng hợp
+  ∀t ∈ R1: (điều kiện lọc) ⇒ COUNT(s ∈ R2 : s.K = t.K)(s.Khoa) ≥ n  – chỉ áp dụng cho một số bộ
+
+<b>Bảng tầm ảnh hưởng:</b>
+           Thêm   Xóa   Sửa
+   R1       +      −    +(A)
+   R2       +      +    +(K, B)
+(*) giải thích các ô đặc biệt; không ghi thuộc tính khóa chính ở cột Sửa.</div>
+  <p>Các RBTV trong 8 đề: số lần phẫu thuật bằng số lần được chỉ định (COUNT “=”, 2020-21); căn hộ trên 50m² không trả góp kỳ hạn dưới 24 tháng (∀∃ liên thuộc tính, 2022-23); đề tài cấp ĐHQG đã nghiệm thu có tối thiểu 2 bài báo, đề tài cấp trường trên 100 triệu có tối thiểu 5 nhân viên (COUNT “≥”, 2023-24); số vé khai thác ≥ tổng vé tối đa các loại vé, số vé tối đa ≥ số chi tiết đặt vé (Σ / COUNT “≥”, 2024-25).</p>
+</section>
+
+<section class="lesson" id="cau2">
+  <h2><span class="no">5</span>Các bước giải Câu 2 (phụ thuộc hàm)</h2>
+  <p class="sum">Ba ý gần như không đổi qua các năm. Mỗi bước phải viết ra giấy: chấm theo bước, chỉ ghi đáp số sẽ mất điểm.</p>
+  <ol class="steps">
+    <li><b>Ý 1 – X → Y có thuộc F<sup>+</sup>?</b> Tính X<sup>+</sup> từng dòng, mỗi dòng ghi “vì f<sub>i</sub>: …”. Kết luận: Y ⊆ X<sup>+</sup> ⇒ X → Y ∈ F<sup>+</sup>; có thuộc tính A ∈ Y mà A ∉ X<sup>+</sup> ⇒ X → Y ∉ F<sup>+</sup> (ghi rõ A).</li>
+    <li><b>Ý 2 – Tìm tất cả các khóa.</b> Bước 1: T, N, (N ∪ T)<sup>+</sup> (bằng U thì khóa duy nhất). Bước 2: TG, CTG xếp từ nhỏ đến lớn. Bước 3: bảng Xi | N ∪ Xi | (N ∪ Xi)<sup>+</sup>, gặp khóa thì loại các Xi chứa nó. Kết luận: R có các khóa …</li>
+    <li><b>Ý 3 – Dạng chuẩn cao nhất.</b> Ghi thuộc tính khóa / không khóa. Phân rã vế phải. Xét BCNF → 3NF → 2NF, dừng ở mức đầu tiên đạt; mỗi mức không đạt phải chỉ ra một PTH vi phạm cụ thể. Không đạt 2NF ⇒ 1NF.</li>
+    <li><b>Biến thể “có đạt dạng chuẩn 2?”</b> (2020-21, 2023-24): vẫn tìm khóa trước; với mỗi khóa xét các tập con thực sự S, S<sup>+</sup> chứa thuộc tính không khóa ⇒ không đạt.</li>
+  </ol>
+  <div class="tip"><p>Câu 2 hoàn toàn máy móc: làm câu này trước để chắc 2–2.5 điểm. Tự luyện với <a href="ly-thuyet.html#fd-calc">máy tính phụ thuộc hàm</a> (nhập F bất kỳ, máy in đủ các bước), xem bài mẫu ở <a href="de-ly-thuyet.html#2425-2">đề 2024-25 Đề 2</a>.</p></div>
+</section>
+
+<section class="lesson" id="thoigian">
+  <h2><span class="no">6</span>Gợi ý chia 90 phút</h2>
+  <p class="sum">Tự đề xuất theo số điểm và độ khó từng phần, không phải quy định của khoa.</p>
+  <div class="tbl-scroll"><table class="ref">
+    <tr><th>Thứ tự</th><th>Việc</th><th>Điểm</th><th>Thời gian</th></tr>
+    <tr><td>1</td><td>Đọc lược đồ, tân từ; khoanh khóa chính, khóa ngoại, đường nối giữa các bảng</td><td>–</td><td>5′</td></tr>
+    <tr><td>2</td><td>Câu 2 – phụ thuộc hàm (máy móc, ít rủi ro)</td><td>2–2.5</td><td>20′</td></tr>
+    <tr><td>3</td><td>Câu 1.1 – RBTV</td><td>1.5–2</td><td>12′</td></tr>
+    <tr><td>4</td><td>Câu 1.2 – 6 câu SQL: a, b, c, d khoảng 6′ mỗi câu; e, f khoảng 10′ mỗi câu</td><td>6</td><td>45′</td></tr>
+    <tr><td>5</td><td>Dò lại: cột hiển thị, <code>DISTINCT</code>, <code>ORDER BY</code>, điều kiện nối, kết luận Câu 2</td><td>–</td><td>8′</td></tr>
+  </table></div>
+</section>
+
+<section class="lesson" id="loi">
+  <h2><span class="no">7</span>Lỗi trình bày hay mất điểm</h2>
+  <div class="trap"><ul>
+    <li><b>Mọi câu:</b> không ghi số câu, số ý; làm lẫn ý của câu này sang câu khác.</li>
+    <li><b>SQL:</b> hiển thị thừa/thiếu cột so với ngoặc trong đề; quên <code>ORDER BY</code> hoặc <code>DISTINCT</code>; sai tên bảng, tên cột; thiếu điều kiện nối; chuỗi tiếng Việt thiếu <code>N'…'</code>; câu “nhiều nhất” dùng <code>TOP 1</code> mất người hòa.</li>
+    <li><b>RBTV:</b> thiếu một trong ba phần; dùng ∃ cho quan hệ chủ thể; cột Sửa chỉ ghi “+” không ghi thuộc tính, hoặc ghi cả khóa chính; có ô −(*) mà không giải thích.</li>
+    <li><b>Câu 2:</b> chỉ ghi đáp số; tính bao đóng không ghi “vì PTH nào”; bảng tìm khóa không loại tập chứa khóa đã tìm; kết luận dạng chuẩn mà không nêu PTH vi phạm; chưa phân rã vế phải.</li>
+  </ul></div>
+</section>
+
+<section class="lesson" id="them">
+  <h2><span class="no">8</span>Đề luyện thêm trong Bài tập 3</h2>
+  <p class="sum">File “BT 3 – 2026” (Homework 3, Ch4–6) trích nguyên đề cuối kỳ của nhiều năm. Những mục chưa có lời giải trên web này là nguồn tự luyện rất sát đề:</p>
+  <div class="tbl-scroll"><table class="ref">
+    <tr><th>Mục trong BT3</th><th>Lược đồ</th><th>Đề cuối kỳ</th><th>Trên web</th></tr>
+    <tr><td>I</td><td>Quản lý thẻ tài khoản</td><td>HK1 2017-2018</td><td>chưa có</td></tr>
+    <tr><td>II</td><td>Quản lý đơn đặt hàng</td><td>HK1 2018-2019</td><td>chưa có</td></tr>
+    <tr><td>III</td><td>Quản lý thế vận hội Olympic</td><td>HK1 2019-2020</td><td>chưa có</td></tr>
+    <tr><td>IV</td><td>Quản lý hồ sơ bệnh án</td><td>HK1 2020-2021</td><td><a href="de-ly-thuyet.html#2021-1">có</a></td></tr>
+    <tr><td>V</td><td>Quản lý đặt hàng và phân bổ vắc-xin</td><td>HK2 2020-2021</td><td>chưa có</td></tr>
+    <tr><td>VI</td><td>Quản lý tiền điện</td><td>HK2 2022-2023</td><td>chưa có</td></tr>
+    <tr><td>VII</td><td>Quản lý nghiên cứu khoa học UIT</td><td>HK1 2023-2024</td><td><a href="de-ly-thuyet.html#2324-1">có</a></td></tr>
+    <tr><td>VIII</td><td>Quản lý bán căn hộ trả góp</td><td>HK1 2022-2023</td><td><a href="de-ly-thuyet.html#2223-1">có</a></td></tr>
+    <tr><td>IX</td><td>Quản lý đặt vé máy bay</td><td>HK1 2024-2025</td><td><a href="de-ly-thuyet.html#2425-1">có</a></td></tr>
+    <tr><td>X</td><td>Quản lý thu nhập, thuế thu nhập cá nhân</td><td><b>HK1 2025-2026</b> (đề gần nhất, có cả Câu 2)</td><td>chưa có</td></tr>
+  </table></div>
+  <p class="src">Nguồn: Bài tập 3 – Homework 3 (Ch4–6), cập nhật 2026.</p>
+</section>
+
+</main>
+</div>
+<footer class="foot">Tổng hợp từ đề thi cuối kỳ các năm của Khoa Hệ thống Thông tin – Trường ĐH Công nghệ Thông tin, ĐHQG-HCM. Phân loại dạng câu và gợi ý thời gian là tự đề xuất.</footer>
+
+<script src="assets/exams-lt.js"></script>
+<script>
+(function () {
+  'use strict';
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const d = x => String(Math.round(x * 100) / 100);
+  const yr = e => e.year.replace(/^20(\d\d)-20(\d\d)$/, '20$1–$2') + ' ' + e.ma.replace('Đề ', 'Đ');
+  const DANG = { chon: ['Chọn + sắp xếp', 'd-chon'], ket: ['Kết bảng', 'd-ket'], taphop: ['Giao / hiệu', 'd-taphop'],
+    gomnhom: ['Gom nhóm', 'd-gomnhom'], phepchia: ['Chia “tất cả”', 'd-chia'], nhieunhat: ['Nhiều / ít nhất', 'd-nhieunhat'] };
+  const ASK = { member: 'X → Y ∈ F⁺', keys: 'tìm khóa', nf: 'dạng chuẩn cao nhất', '2nf': 'có đạt 2NF' };
+  const sqls = e => e.parts.filter(p => p.kind === 'sql');
+
+  // Khung điểm từng đề
+  document.getElementById('khung-tbl').innerHTML = '<table class="ref"><tr><th>Đề</th><th>1.1 RBTV</th><th>1.2 SQL</th><th>Câu 2</th><th>Tổng</th></tr>' +
+    EXAMS_LT.map(e => {
+      const rb = e.parts.find(p => p.kind === 'rbtv'), fd = e.parts.find(p => p.kind === 'fd');
+      const s = sqls(e).reduce((a, p) => a + p.pts, 0), f = fd.asks.reduce((a, x) => a + x.pts, 0);
+      return `<tr><td><a href="de-ly-thuyet.html#${e.id}">${yr(e)}</a></td><td>${d(rb.pts)}</td><td>${d(s)}</td>` +
+        `<td>${d(f)} <span class="muted">(${fd.asks.map(a => `${ASK[a.type]} ${d(a.pts)}`).join(' · ')})</span></td><td>${d(rb.pts + s + f)}</td></tr>`;
+    }).join('') + '</table>';
+
+  // Ma trận dạng câu a → f
+  const letters = ['a', 'b', 'c', 'd', 'e', 'f'];
+  document.getElementById('matrix-tbl').innerHTML = '<table class="ref matrix-dang"><tr><th>Câu</th>' +
+    EXAMS_LT.map(e => `<th>${yr(e)}</th>`).join('') + '</tr>' +
+    letters.map((L, i) => `<tr><td><b>${L}</b></td>` + EXAMS_LT.map(e => {
+      const p = sqls(e)[i];
+      return `<td><a class="mx mx-${p.dang}" href="de-ly-thuyet.html#${e.id}" title="${esc(p.q)}">${DANG[p.dang][0]}</a></td>`;
+    }).join('') + '</tr>').join('') + '</table>';
+
+  // Tổng hợp: mỗi dạng có ở bao nhiêu đề, ở câu nào
+  document.getElementById('matrix-sum').innerHTML = '<div class="tbl-scroll"><table class="ref"><tr><th>Dạng</th><th>Số đề có</th><th>Ở câu</th></tr>' +
+    Object.entries(DANG).map(([k, [ten, id]]) => {
+      const at = {};
+      let n = 0;
+      for (const e of EXAMS_LT) {
+        const hit = sqls(e).map((p, i) => p.dang === k ? letters[i] : '').filter(Boolean);
+        if (hit.length) n++;
+        hit.forEach(L => { at[L] = (at[L] || 0) + 1; });
+      }
+      return `<tr><td><a class="mx mx-${k}" href="ly-thuyet.html#${id}">${ten}</a></td><td>${n}/${EXAMS_LT.length}</td>` +
+        `<td>${Object.entries(at).sort().map(([L, c]) => `${L} (${c} đề)`).join(', ')}</td></tr>`;
+    }).join('') + '</table></div>';
+})();
+</script>
+<script src="assets/app.js"></script>
+</body>
+</html>

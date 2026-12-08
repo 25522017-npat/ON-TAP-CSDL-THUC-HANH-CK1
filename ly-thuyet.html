@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Học lý thuyết theo chương – Ôn thi CSDL cuối kỳ</title>
+<meta name="description" content="Lý thuyết Cơ sở dữ liệu IT004 theo chương: tóm tắt Ch1–3, SQL viết tay 6 dạng, ràng buộc toàn vẹn, phụ thuộc hàm và dạng chuẩn, kèm máy tính phụ thuộc hàm giải từng bước.">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="lt" data-toc>
+<script src="assets/shell.js"></script>
+
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Mục lục">
+  <p>Mục lục</p>
+  <a href="#ch1"><b>1</b>Tổng quan CSDL</a>
+  <a href="#ch2"><b>2</b>Mô hình quan hệ, khóa</a>
+  <a href="#ch3"><b>3</b>Đại số quan hệ ↔ SQL</a>
+  <a href="#ch4"><b>4</b>SQL viết tay – 6 dạng</a>
+  <a href="#ch5"><b>5</b>Ràng buộc toàn vẹn</a>
+  <a href="#ch6"><b>6</b>Phụ thuộc hàm, dạng chuẩn</a>
+  <a href="#fd-calc"><b>⚙</b>Máy tính phụ thuộc hàm</a>
+</nav>
+
+<main class="content">
+
+<div class="hero">
+  <p class="kicker">Lý thuyết · Học theo chương</p>
+  <h1>Lý thuyết CSDL theo chương</h1>
+  <p class="lede">Đề cuối kỳ 90 phút gồm <b>6đ SQL viết tay</b> (Ch4), <b>1.5đ ràng buộc toàn vẹn</b> (Ch5) và <b>2.5đ phụ thuộc hàm, dạng chuẩn</b> (Ch6).
+    Vì vậy Ch4–6 được viết kỹ: cách nhận dạng câu hỏi, cách giải từng bước, ví dụ và lỗi hay mất điểm. Ch1–3 chỉ tóm tắt những gì cần để hiểu ba chương sau.</p>
+  <div class="tip"><p>Mỗi mục có dòng <i>Nguồn</i> ghi slide và số trang để bạn mở slide gốc đối chiếu. Ví dụ SQL ở Ch4 dùng đúng CSDL “quản lý đề án công ty” trong slide Ch4 (tr. 35–36) và <b>đã chạy thật trên SQL Server</b>; kết quả ghi dưới mỗi câu.</p></div>
+</div>
+
+<!-- ============================ CH1 ============================ -->
+<section class="lesson" id="ch1">
+  <h2><span class="no">1</span>Tổng quan về cơ sở dữ liệu</h2>
+  <p class="sum">Chương này ít ra trong đề cuối kỳ. Chỉ cần nắm các khái niệm để đọc hiểu các chương sau.</p>
+  <div class="tbl-scroll"><table class="ref">
+    <tr><th>Khái niệm</th><th>Ý chính</th></tr>
+    <tr><td><b>Cơ sở dữ liệu</b> (Database)</td><td>Hệ thống thông tin <i>có cấu trúc</i>, lưu trên thiết bị lưu trữ, phục vụ khai thác đồng thời của nhiều người dùng, nhiều chương trình. Một tập dữ liệu ngẫu nhiên không phải là CSDL.</td></tr>
+    <tr><td><b>Ưu điểm so với hệ thống tập tin</b></td><td>Giảm trùng lặp, đảm bảo nhất quán và toàn vẹn dữ liệu; dữ liệu dùng chung cho nhiều ứng dụng.</td></tr>
+    <tr><td><b>Hệ quản trị CSDL</b> (DBMS – DataBase Management System)</td><td>Phần mềm giúp tạo, khai thác, bảo vệ CSDL: SQL Server, Oracle, DB2, Access… Có ngôn ngữ giao tiếp gồm DDL (định nghĩa dữ liệu), DML (thao tác dữ liệu), DCL (điều khiển, phân quyền).</td></tr>
+    <tr><td><b>Kiến trúc 3 mức</b></td><td><b>Mức ngoài</b> (khung nhìn – view, phần CSDL một nhóm người dùng thấy) · <b>Mức quan niệm</b> (logical, cấu trúc toàn bộ CSDL) · <b>Mức trong</b> (physical, cách lưu trên đĩa).</td></tr>
+    <tr><td><b>Mô hình dữ liệu</b> (data model)</td><td>Phân cấp, mạng, thực thể – mối kết hợp (ER), <b>quan hệ</b>, hướng đối tượng. Môn học dùng ER để thiết kế và mô hình quan hệ để cài đặt.</td></tr>
+  </table></div>
+  <p class="muted">Mô hình ER (ERD) và chuyển ERD sang quan hệ nằm trong đề <b>giữa kỳ</b>, không có trong đề cuối kỳ.</p>
+  <p class="src">Nguồn: slide Ch1 tr. 11–13 (định nghĩa, ưu điểm), tr. 17–20 (hệ quản trị CSDL), tr. 22–23 (3 mức), tr. 25 (các mô hình dữ liệu).</p>
+</section>
+
+<!-- ============================ CH2 ============================ -->
+<section class="lesson" id="ch2">
+  <h2><span class="no">2</span>Mô hình dữ liệu quan hệ và khóa</h2>
+  <p class="sum">Từ vựng dùng trong mọi câu của đề: lược đồ, tân từ, khóa chính, khóa ngoại.</p>
+  <div class="tbl-scroll"><table class="ref">
+    <tr><th>Thuật ngữ</th><th>Nghĩa</th><th>Ví dụ</th></tr>
+    <tr><td><b>Thuộc tính</b> (attribute), <b>miền giá trị</b> (domain)</td><td>Đặc trưng của đối tượng; tập giá trị thuộc tính được nhận</td><td>Dom(GIOITINH) = {‘Nam’, ‘Nu’}</td></tr>
+    <tr><td><b>Quan hệ</b> (relation), <b>bộ</b> (tuple)</td><td>Bảng; một dòng của bảng</td><td>Bộ &lt;K1103, Ha Duy Lap, Nam, Nghe An, K11&gt;</td></tr>
+    <tr><td><b>Thể hiện</b> (instance)</td><td>Tập các bộ của quan hệ tại một thời điểm</td><td>T<sub>R</sub></td></tr>
+    <tr><td><b>Tân từ</b> (‖R‖)</td><td>Câu mô tả ý nghĩa quan hệ. Đề thi cho tân từ dưới mỗi lược đồ, <b>RBTV và điều kiện truy vấn thường nằm trong tân từ</b></td><td>‖THI‖: mỗi học viên được thi một môn nhiều lần…</td></tr>
+    <tr><td><b>Lược đồ quan hệ</b> / <b>lược đồ CSDL</b></td><td>Tên quan hệ + tập thuộc tính (+ tân từ); tập các lược đồ quan hệ</td><td>HOCVIEN(<u>MAHV</u>, HOTEN, …, MALOP)</td></tr>
+    <tr><td><b>Siêu khóa</b> (super key)</td><td>Tập thuộc tính phân biệt được mọi cặp bộ: ∀t1, t2 ∈ T<sub>R</sub>, t1 ≠ t2 ⇒ t1[SK] ≠ t2[SK]</td><td>R<sup>+</sup> luôn là siêu khóa</td></tr>
+    <tr><td><b>Khóa</b> (key)</td><td>Siêu khóa “nhỏ nhất”: bỏ bớt thuộc tính nào cũng không còn là siêu khóa. Một quan hệ có thể có nhiều khóa</td><td>HOCVIEN có khóa {MAHV} và {HOTEN, NGSINH}</td></tr>
+    <tr><td><b>Khóa chính</b> (primary key), <b>khóa tương đương</b></td><td>Khóa được chọn để cài đặt (thường ít thuộc tính nhất, gạch dưới, khác NULL); các khóa còn lại là khóa tương đương</td><td>Khóa chính {MAHV}, khóa tương đương {HOTEN, NGSINH}</td></tr>
+    <tr><td><b>Khóa ngoại</b> (foreign key)</td><td>K2 ⊆ S là khóa ngoại tham chiếu khóa chính K1 của R nếu cùng số thuộc tính, cùng ngữ nghĩa và mỗi giá trị của K2 (khác NULL) đều có trong R</td><td>HOCVIEN.MALOP → LOP.MALOP</td></tr>
+  </table></div>
+  <div class="note"><p>Đặc trưng của quan hệ: mỗi bộ là duy nhất; mỗi giá trị là <b>nguyên tố</b> hoặc NULL (đây chính là điều kiện 1NF ở Ch6); thứ tự các bộ không quan trọng.</p>
+    <p>Ch2 định nghĩa khóa qua dữ liệu (phân biệt các bộ). Ch6 định nghĩa lại khóa qua phụ thuộc hàm: K là khóa nếu K<sup>+</sup> = Q<sup>+</sup> và không tập con thực sự nào của K cũng vậy. Câu 2 của đề dùng định nghĩa ở Ch6.</p></div>
+  <p class="src">Nguồn: slide Ch2 tr. 5–16 (thuộc tính, quan hệ, bộ, tân từ, lược đồ), tr. 19–23 (siêu khóa, khóa, khóa chính, khóa tương đương), tr. 27–29 (khóa ngoại), tr. 31–32 (đặc trưng quan hệ).</p>
+</section>
+
+<!-- ============================ CH3 ============================ -->
+<section class="lesson" id="ch3">
+  <h2><span class="no">3</span>Đại số quan hệ ↔ SQL</h2>
+  <p class="sum">Đại số quan hệ (ĐSQH) thi ở giữa kỳ. Cuối kỳ chỉ viết SQL, nhưng nhận ra câu hỏi ứng với phép toán nào thì sẽ biết ngay cách viết SQL.</p>
+  <div class="tbl-scroll"><table class="ref">
+    <tr><th>Phép toán</th><th>Ký hiệu ĐSQH</th><th>SQL tương ứng</th><th>Dạng câu cuối kỳ</th></tr>
+    <tr><td>Chọn (selection)</td><td>σ<sub>điều kiện</sub>(R)</td><td><code>WHERE</code></td><td rowspan="2"><a href="#d-chon">a</a></td></tr>
+    <tr><td>Chiếu (projection)</td><td>π<sub>cột</sub>(R) – tự loại bộ trùng</td><td><code>SELECT DISTINCT cột</code></td></tr>
+    <tr><td>Gán, đổi tên</td><td>←, ρ</td><td>bảng tạm, <code>AS</code></td><td>–</td></tr>
+    <tr><td>Tích Descartes</td><td>R × S</td><td><code>FROM R, S</code></td><td rowspan="3"><a href="#d-ket">b</a></td></tr>
+    <tr><td>Kết theta / kết bằng / kết tự nhiên</td><td>R ⋈<sub>điều kiện</sub> S, R * S</td><td><code>FROM R JOIN S ON …</code> hoặc <code>FROM R, S WHERE …</code></td></tr>
+    <tr><td>Kết ngoài trái / phải / đủ</td><td>⟕ ⟖ ⟗</td><td><code>LEFT</code> / <code>RIGHT</code> / <code>FULL JOIN</code></td></tr>
+    <tr><td>Hợp, giao, trừ</td><td>R ∪ S, R ∩ S, R − S</td><td><code>UNION</code>, <code>INTERSECT</code> (hoặc <code>IN</code>), <code>EXCEPT</code> (hoặc <code>NOT IN</code>, <code>NOT EXISTS</code>)</td><td><a href="#d-taphop">c</a></td></tr>
+    <tr><td>Hàm tính toán trên nhóm</td><td>gom nhóm theo thuộc tính, hàm count/sum/avg/min/max</td><td><code>GROUP BY</code> + <code>COUNT</code>, <code>SUM</code>…, <code>HAVING</code></td><td><a href="#d-gomnhom">d</a>, <a href="#d-nhieunhat">f</a></td></tr>
+    <tr><td>Chia</td><td>R ÷ S – lấy các bộ của R đi với <b>tất cả</b> bộ của S</td><td><code>NOT EXISTS</code> lồng 2 lớp, hoặc <code>HAVING COUNT = (SELECT COUNT…)</code></td><td><a href="#d-chia">e</a></td></tr>
+  </table></div>
+  <div class="trap"><p>Phép chiếu π tự loại bộ trùng, còn <code>SELECT</code> thì không. Câu hỏi “cho biết danh sách …” kết nhiều bảng mà quên <code>DISTINCT</code> sẽ in một người nhiều lần.</p></div>
+  <p class="src">Nguồn: slide Ch3 tr. 4 (các phép toán), tr. 7–16 (chọn, chiếu, gán, đổi tên), tr. 17–32 (tích, kết, kết ngoài), tr. 33–37 (hợp, giao, trừ), tr. 38–41 (chia), tr. 42–45 (hàm trên nhóm).</p>
+</section>
+
+<!-- ============================ CH4 ============================ -->
+<section class="lesson" id="ch4">
+  <h2><span class="no">4</span>SQL viết tay – 6 dạng câu của đề cuối kỳ</h2>
+  <p class="sum">Câu 1.2 gồm 6 câu a → f, mỗi câu 1 điểm. Qua 8 mã đề 2020 → 2025 các câu chỉ thuộc 6 dạng dưới đây (xem <a href="dang-bai.html#matrix">ma trận dạng câu</a>).</p>
+
+  <h3>Câu truy vấn tổng quát</h3>
+  <pre class="code"><code class="sql">SELECT [DISTINCT] danh_sách_cột | hàm
+FROM danh_sách_bảng
+[WHERE điều_kiện_trên_dòng]
+[GROUP BY danh_sách_cột_gom_nhóm]
+[HAVING điều_kiện_trên_nhóm]
+[ORDER BY cột1 ASC | DESC, cột2 ASC | DESC, …]</code></pre>
+  <p>Toán tử dùng trong điều kiện: <code>= &gt; &lt; &gt;= &lt;= &lt;&gt;</code>, <code>BETWEEN</code>, <code>IS NULL</code>, <code>LIKE</code> (<code>%</code> nhiều ký tự, <code>_</code> một ký tự), <code>IN</code>, <code>EXISTS</code>, <code>ALL</code>, <code>ANY</code>/<code>SOME</code>. Năm hàm gom nhóm: <code>COUNT SUM MAX MIN AVG</code>.</p>
+  <div class="note"><p>Thứ tự máy thực hiện: <b>FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY</b>. Vì thế <code>WHERE</code> không dùng được hàm gom nhóm (lúc đó chưa có nhóm), còn <code>HAVING</code> thì dùng được.</p></div>
+
+  <h3>CSDL mẫu cho các ví dụ (slide Ch4 tr. 35–36)</h3>
+  <p><b>NHANVIEN</b>(<u>MaNV</u>, HoTen, Phai, Luong, NTNS, Ma_NQL, MaPH) · <b>PHONGBAN</b>(<u>MaPH</u>, TenPH, TRPH) · <b>DEAN</b>(<u>MaDA</u>, TenDA, Phong, NamThucHien) · <b>PHANCONG</b>(<u>MaNV, MaDA</u>, ThoiGian)</p>
+  <p>Phòng: QL – Quan Ly, DH – Dieu Hanh, NC – Nghien Cuu. Đề án TH001, TH002 do phòng NC chủ trì; DT001, DT002 do phòng DH chủ trì. Bảng dưới cho biết ai tham gia đề án nào, đủ để tự kiểm kết quả các ví dụ:</p>
+  <div class="tbl-scroll"><table class="mini">
+    <tr><th>MaNV</th><th>HoTen</th><th>Phai</th><th>MaPH</th><th>Luong</th><th>NTNS</th><th>TH001</th><th>TH002</th><th>DT001</th><th>DT002</th></tr>
+    <tr><td>001</td><td>Vuong Ngoc Quyen</td><td>Nu</td><td>QL</td><td>3.000.000</td><td>22/10/1957</td><td>✓</td><td>✓</td><td></td><td></td></tr>
+    <tr><td>002</td><td>Nguyen Thanh Tung</td><td>Nam</td><td>NC</td><td>2.500.000</td><td>09/01/1955</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+    <tr><td>003</td><td>Le Thi Nhan</td><td>Nu</td><td>DH</td><td>2.500.000</td><td>18/12/1960</td><td>✓</td><td></td><td></td><td></td></tr>
+    <tr><td>004</td><td>Dinh Ba Tien</td><td>Nam</td><td>NC</td><td>2.200.000</td><td>09/01/1968</td><td></td><td></td><td>✓</td><td>✓</td></tr>
+    <tr><td>005</td><td>Bui Thuy Vu</td><td>Nam</td><td>DH</td><td>2.200.000</td><td>19/07/1972</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>006</td><td>Nguyen Manh Hung</td><td>Nam</td><td>NC</td><td>2.000.000</td><td>15/09/1973</td><td></td><td></td><td>✓</td><td></td></tr>
+    <tr><td>007</td><td>Tran Thanh Tam</td><td>Nu</td><td>NC</td><td>2.200.000</td><td>31/07/1975</td><td>✓</td><td>✓</td><td></td><td></td></tr>
+    <tr><td>008</td><td>Tran Hong Minh</td><td>Nu</td><td>NC</td><td>1.800.000</td><td>04/07/1976</td><td></td><td></td><td></td><td>✓</td></tr>
+  </table></div>
+
+  <!-- a -->
+  <h3 id="d-chon">Dạng a – Chọn, chiếu, sắp xếp</h3>
+  <p><b>Nhận dạng:</b> chỉ cần 1 bảng (hoặc 1 bảng + điều kiện đơn giản), có “hoặc”, “từ … đến …”, “sắp xếp theo … tăng/giảm dần”.</p>
+  <p><b>Cách giải:</b> (1) <code>SELECT</code> đúng các cột trong ngoặc của đề, không thừa không thiếu; (2) <code>WHERE</code> ghép điều kiện, có <code>OR</code> thì đặt ngoặc; (3) <code>ORDER BY</code> đúng chiều.</p>
+  <p>Ví dụ: nhân viên nữ hoặc thuộc phòng ‘DH’, sắp xếp theo lương giảm dần.</p>
+  <pre class="code" data-v="a1"><code class="sql">SELECT MaNV, HoTen, Phai, MaPH, Luong
+FROM NHANVIEN
+WHERE Phai = 'Nu' OR MaPH = 'DH'
+ORDER BY Luong DESC</code></pre>
+  <p class="muted">Kết quả: 001 (3.000.000), 003 (2.500.000), 005 và 007 (2.200.000), 008 (1.800.000).</p>
+  <p>Ví dụ: nhân viên sinh từ năm 1970 đến năm 1975. <code>BETWEEN</code> lấy cả hai đầu nên người sinh năm 1975 vẫn có.</p>
+  <pre class="code" data-v="a2"><code class="sql">SELECT MaNV, HoTen, NTNS
+FROM NHANVIEN
+WHERE YEAR(NTNS) BETWEEN 1970 AND 1975
+ORDER BY NTNS</code></pre>
+  <pre class="code" data-v="a2"><code class="sql">-- cách khác: so sánh ngày trực tiếp, ghi ngày dạng 'yyyy-mm-dd'
+SELECT MaNV, HoTen, NTNS
+FROM NHANVIEN
+WHERE NTNS &gt;= '1970-01-01' AND NTNS &lt; '1976-01-01'
+ORDER BY NTNS</code></pre>
+  <p class="muted">Kết quả: 005 (1972), 006 (1973), 007 (1975).</p>
+  <div class="trap"><ul>
+    <li><code>A AND B OR C</code> khác <code>A AND (B OR C)</code>: <code>AND</code> được tính trước. Có “hoặc” thì luôn đặt ngoặc.</li>
+    <li>So sánh với NULL phải viết <code>IS NULL</code> / <code>IS NOT NULL</code>; <code>= NULL</code> không bao giờ đúng.</li>
+    <li>Chuỗi có dấu tiếng Việt viết <code>N'Tim mạch'</code>; tìm “có chứa” dùng <code>LIKE N'%…%'</code>.</li>
+    <li>Thiếu <code>ORDER BY</code> khi đề yêu cầu sắp xếp, hoặc sai chiều <code>ASC</code>/<code>DESC</code>.</li>
+  </ul></div>
+  <p>Trong đề: câu a của <a href="de-ly-thuyet.html#2021-1">2020-21 Đề 1</a> và <a href="de-ly-thuyet.html#2021-2">Đề 2</a>; các năm sau câu a thường đã cần kết 2 bảng (dạng b).</p>
+
+  <!-- b -->
+  <h3 id="d-ket">Dạng b – Kết nhiều bảng</h3>
+  <p><b>Nhận dạng:</b> cột cần hiển thị và cột điều kiện nằm ở các bảng khác nhau, ví dụ “nhân viên của phòng có nhiệm vụ ‘Nghiên cứu’”, “chuyến bay xuất phát từ sân bay có tên ‘Tân Sơn Nhất’”.</p>
+  <p><b>Cách giải:</b> (1) khoanh bảng chứa cột hiển thị và bảng chứa điều kiện; (2) đi theo khóa ngoại nối chúng lại, kể cả bảng trung gian; (3) <b>n bảng thì có n − 1 điều kiện nối</b>; (4) thêm <code>DISTINCT</code> nếu một đối tượng có thể khớp nhiều dòng.</p>
+  <p>Ví dụ: nhân viên tham gia đề án do phòng có tên ‘Nghien Cuu’ chủ trì (4 bảng, 3 điều kiện nối).</p>
+  <pre class="code" data-v="b1"><code class="sql">SELECT DISTINCT NV.MaNV, NV.HoTen
+FROM NHANVIEN NV, PHANCONG PC, DEAN DA, PHONGBAN PB
+WHERE NV.MaNV = PC.MaNV AND PC.MaDA = DA.MaDA AND DA.Phong = PB.MaPH
+  AND PB.TenPH = 'Nghien Cuu'</code></pre>
+  <pre class="code" data-v="b1"><code class="sql">-- cách khác: INNER JOIN, điều kiện nối đặt ở ON
+SELECT DISTINCT NV.MaNV, NV.HoTen
+FROM NHANVIEN NV
+  JOIN PHANCONG PC ON NV.MaNV = PC.MaNV
+  JOIN DEAN DA ON PC.MaDA = DA.MaDA
+  JOIN PHONGBAN PB ON DA.Phong = PB.MaPH
+WHERE PB.TenPH = 'Nghien Cuu'</code></pre>
+  <p class="muted">Kết quả: 001, 002, 003, 007. Bỏ <code>DISTINCT</code> thì 001, 002, 007 mỗi người hiện 2 lần (tham gia cả TH001 và TH002).</p>
+  <div class="trap"><ul>
+    <li>Thiếu một điều kiện nối → thành tích Descartes, kết quả sai và rất nhiều dòng.</li>
+    <li>Cột có ở 2 bảng (MaNV, MaDA…) mà không ghi bí danh trước tên cột → lỗi “ambiguous column name”.</li>
+    <li>Điều kiện trên tên (“phòng có tên …”) phải kết sang bảng có cột tên, không được đoán mã.</li>
+  </ul></div>
+  <p>Trong đề: câu b của cả 8 đề, câu a từ 2022-23 trở đi. Xem <a href="de-ly-thuyet.html#2425-1">2024-25 Đề 1</a>.</p>
+
+  <!-- c -->
+  <h3 id="d-taphop">Dạng c – Giao, hiệu: “cả … và …”, “nhưng không / chưa”</h3>
+  <p><b>Nhận dạng:</b> “cả A và B”, “vừa … vừa …”, “đồng thời” → <b>giao</b>. “… nhưng không …”, “chưa”, “chưa từng”, “không có bất kỳ” → <b>hiệu</b>. (“A hoặc B” → hợp, thường chỉ cần <code>OR</code>.)</p>
+  <p><b>Cách giải:</b> viết riêng truy vấn cho tập A và tập B, rồi ghép bằng <code>INTERSECT</code>/<code>EXCEPT</code>, hoặc đưa B vào truy vấn lồng với <code>IN</code>/<code>NOT IN</code>/<code>EXISTS</code>/<code>NOT EXISTS</code>.</p>
+  <p>Ví dụ giao: nhân viên tham gia cả hai đề án TH001 và TH002.</p>
+  <pre class="code" data-v="c1"><code class="sql">SELECT MaNV, HoTen
+FROM NHANVIEN
+WHERE MaNV IN (SELECT MaNV FROM PHANCONG WHERE MaDA = 'TH001')
+  AND MaNV IN (SELECT MaNV FROM PHANCONG WHERE MaDA = 'TH002')</code></pre>
+  <pre class="code" data-v="c1"><code class="sql">-- cách khác 1: INTERSECT (hai vế phải cùng số cột, cùng kiểu)
+SELECT NV.MaNV, NV.HoTen FROM NHANVIEN NV JOIN PHANCONG PC ON NV.MaNV = PC.MaNV WHERE PC.MaDA = 'TH001'
+INTERSECT
+SELECT NV.MaNV, NV.HoTen FROM NHANVIEN NV JOIN PHANCONG PC ON NV.MaNV = PC.MaNV WHERE PC.MaDA = 'TH002'</code></pre>
+  <pre class="code" data-v="c1"><code class="sql">-- cách khác 2: EXISTS
+SELECT NV.MaNV, NV.HoTen
+FROM NHANVIEN NV JOIN PHANCONG P1 ON NV.MaNV = P1.MaNV
+WHERE P1.MaDA = 'TH001'
+  AND EXISTS (SELECT * FROM PHANCONG P2 WHERE P2.MaNV = NV.MaNV AND P2.MaDA = 'TH002')</code></pre>
+  <p class="muted">Kết quả: 001, 002, 007.</p>
+  <p>Ví dụ hiệu: nhân viên phòng ‘NC’ nhưng không tham gia đề án nào do phòng ‘DH’ chủ trì.</p>
+  <pre class="code" data-v="c2"><code class="sql">SELECT MaNV, HoTen
+FROM NHANVIEN
+WHERE MaPH = 'NC'
+  AND MaNV NOT IN (SELECT PC.MaNV
+                   FROM PHANCONG PC JOIN DEAN DA ON PC.MaDA = DA.MaDA
+                   WHERE DA.Phong = 'DH')</code></pre>
+  <pre class="code" data-v="c2"><code class="sql">-- cách khác 1: NOT EXISTS
+SELECT NV.MaNV, NV.HoTen
+FROM NHANVIEN NV
+WHERE NV.MaPH = 'NC'
+  AND NOT EXISTS (SELECT * FROM PHANCONG PC JOIN DEAN DA ON PC.MaDA = DA.MaDA
+                  WHERE PC.MaNV = NV.MaNV AND DA.Phong = 'DH')</code></pre>
+  <pre class="code" data-v="c2"><code class="sql">-- cách khác 2: EXCEPT
+SELECT MaNV, HoTen FROM NHANVIEN WHERE MaPH = 'NC'
+EXCEPT
+SELECT NV.MaNV, NV.HoTen
+FROM NHANVIEN NV JOIN PHANCONG PC ON NV.MaNV = PC.MaNV JOIN DEAN DA ON PC.MaDA = DA.MaDA
+WHERE DA.Phong = 'DH'</code></pre>
+  <p class="muted">Kết quả: chỉ 007.</p>
+  <div class="trap">
+    <p>“Không tham gia đề án của DH” <b>khác</b> “tham gia đề án không thuộc DH”. Viết như dưới đây là sai:</p>
+    <pre class="code" data-v="c2sai"><code class="sql">SELECT DISTINCT NV.MaNV, NV.HoTen
+FROM NHANVIEN NV JOIN PHANCONG PC ON NV.MaNV = PC.MaNV JOIN DEAN DA ON PC.MaDA = DA.MaDA
+WHERE NV.MaPH = 'NC' AND DA.Phong &lt;&gt; 'DH'</code></pre>
+    <p>Câu sai ra 002 và 007: 002 có tham gia DT001, DT002 của DH nhưng vẫn lọt vì cũng tham gia TH001 của NC. Tương tự, “cả TH001 và TH002” mà viết <code>WHERE MaDA = 'TH001' AND MaDA = 'TH002'</code> thì luôn rỗng, vì một dòng chỉ có một MaDA.</p>
+    <p><code>NOT IN</code> với truy vấn con có giá trị NULL sẽ trả về rỗng. Nếu cột có thể NULL, dùng <code>NOT EXISTS</code>.</p>
+  </div>
+  <p>Trong đề: câu d năm 2020-21, 2022-23; câu c năm 2023-24, 2024-25. Xem <a href="de-ly-thuyet.html#2324-1">2023-24 Đề 1</a> (“đã công bố … nhưng không phải tác giả chính”).</p>
+
+  <!-- d -->
+  <h3 id="d-gomnhom">Dạng d – Gom nhóm “với mỗi”, “số lượng”, “tổng”</h3>
+  <p><b>Nhận dạng:</b> “với mỗi”, “từng”, “thống kê”, “số lượng”, “tổng”. Có điều kiện trên số đếm/tổng (“có trên 10 lượt”, “tổng … lớn hơn 900 triệu”) thì cần thêm <code>HAVING</code>.</p>
+  <p><b>Cách giải:</b> (1) <code>GROUP BY</code> theo khóa của đối tượng “mỗi …” <b>cộng mọi cột không gom nhóm có trong SELECT</b>; (2) điều kiện trên dòng (năm, loại…) đặt ở <code>WHERE</code>; (3) điều kiện trên nhóm đặt ở <code>HAVING</code>.</p>
+  <p>Ví dụ: với mỗi phòng, cho biết mã, tên phòng, số nhân viên và tổng lương.</p>
+  <pre class="code" data-v="d1"><code class="sql">SELECT PB.MaPH, PB.TenPH, COUNT(NV.MaNV) AS SoNV, SUM(NV.Luong) AS TongLuong
+FROM PHONGBAN PB JOIN NHANVIEN NV ON PB.MaPH = NV.MaPH
+GROUP BY PB.MaPH, PB.TenPH</code></pre>
+  <p class="muted">Kết quả: DH 2 người, 4.700.000; NC 5 người, 10.700.000; QL 1 người, 3.000.000.</p>
+  <p>Ví dụ điều kiện trên nhóm: đề án có <b>trên</b> 3 nhân viên tham gia (“trên” là <code>&gt;</code>, “từ … trở lên” là <code>&gt;=</code>).</p>
+  <pre class="code" data-v="d2"><code class="sql">SELECT DA.MaDA, DA.TenDA, COUNT(PC.MaNV) AS SoNV
+FROM DEAN DA JOIN PHANCONG PC ON DA.MaDA = PC.MaDA
+GROUP BY DA.MaDA, DA.TenDA
+HAVING COUNT(PC.MaNV) &gt; 3</code></pre>
+  <p class="muted">Kết quả: TH001 (4 người). Ba đề án còn lại có đúng 3 người nên bị loại.</p>
+  <p>Ví dụ “kể cả chưa có”: với mỗi nhân viên phòng ‘DH’, cho biết số đề án đã tham gia. Kết trong (<code>JOIN</code>) làm mất người chưa tham gia đề án nào; dùng <code>LEFT JOIN</code> và đếm cột của bảng bên phải.</p>
+  <pre class="code" data-v="d3"><code class="sql">SELECT NV.MaNV, NV.HoTen, COUNT(PC.MaDA) AS SoDA
+FROM NHANVIEN NV LEFT JOIN PHANCONG PC ON NV.MaNV = PC.MaNV
+WHERE NV.MaPH = 'DH'
+GROUP BY NV.MaNV, NV.HoTen</code></pre>
+  <p class="muted">Kết quả: 003 – 1 đề án, 005 – 0 đề án. <code>COUNT(*)</code> sẽ đếm 005 thành 1 (dòng toàn NULL), nên phải đếm <code>COUNT(PC.MaDA)</code>.</p>
+  <div class="trap"><ul>
+    <li><code>SELECT MaNV, HoTen, COUNT(*) … GROUP BY MaNV</code> báo lỗi vì HoTen không nằm trong GROUP BY.</li>
+    <li>Đặt điều kiện năm/loại vào <code>HAVING</code> thay vì <code>WHERE</code> (chạy được trong vài trường hợp nhưng sai ý), hoặc đặt <code>COUNT(…) &gt; 10</code> vào <code>WHERE</code> (lỗi).</li>
+    <li>Đếm “số căn hộ khác nhau” mà một căn có nhiều dòng thì phải <code>COUNT(DISTINCT …)</code>.</li>
+  </ul></div>
+  <p>Trong đề: có ở mọi đề (câu c hoặc d), năm 2022-23 và 2024-25 câu f cũng là gom nhóm + <code>HAVING</code>. Xem <a href="de-ly-thuyet.html#2223-1">2022-23 Đề 1</a>.</p>
+
+  <!-- e -->
+  <h3 id="d-chia">Dạng e – Phép chia “tất cả”</h3>
+  <p><b>Nhận dạng:</b> “tất cả”, “đủ mọi”, “toàn bộ”. Có mặt ở câu e của <b>cả 8 đề</b>.</p>
+  <p><b>Cách giải:</b> xác định 3 thứ: <b>đối tượng cần tìm</b> (nhân viên), <b>tập S phải phủ hết</b> (các đề án, kèm điều kiện của S nếu có), <b>bảng liên kết</b> (PHANCONG). Rồi chọn một trong hai cách của slide:</p>
+  <ul>
+    <li><b>Cách 1 – phủ định của phủ định</b> (slide tr. 63): tìm đối tượng mà <i>không tồn tại</i> phần tử nào của S mà nó <i>không</i> liên kết. Điều kiện của S đặt ở khối <code>NOT EXISTS</code> giữa.</li>
+    <li><b>Cách 2 – đếm</b> (slide tr. 62): gom nhóm theo đối tượng, số phần tử của S mà nó liên kết = số phần tử của S. Điều kiện của S phải có ở <b>cả hai</b> chỗ: trong <code>WHERE</code> của truy vấn ngoài và trong <code>SELECT COUNT(*)</code>.</li>
+  </ul>
+  <p>Ví dụ: nhân viên tham gia tất cả các đề án.</p>
+  <pre class="code" data-v="e1"><code class="sql">SELECT NV.MaNV, NV.HoTen
+FROM NHANVIEN NV
+WHERE NOT EXISTS (SELECT * FROM DEAN DA
+                  WHERE NOT EXISTS (SELECT * FROM PHANCONG PC
+                                    WHERE PC.MaDA = DA.MaDA AND PC.MaNV = NV.MaNV))</code></pre>
+  <pre class="code" data-v="e1"><code class="sql">-- cách 2: đếm
+SELECT NV.MaNV, NV.HoTen
+FROM NHANVIEN NV JOIN PHANCONG PC ON NV.MaNV = PC.MaNV
+GROUP BY NV.MaNV, NV.HoTen
+HAVING COUNT(DISTINCT PC.MaDA) = (SELECT COUNT(*) FROM DEAN)</code></pre>
+  <p class="muted">Kết quả: 002.</p>
+  <p>Ví dụ có điều kiện trên tập S: nhân viên tham gia tất cả các đề án do phòng ‘NC’ chủ trì.</p>
+  <pre class="code" data-v="e2"><code class="sql">SELECT NV.MaNV, NV.HoTen
+FROM NHANVIEN NV
+WHERE NOT EXISTS (SELECT * FROM DEAN DA
+                  WHERE DA.Phong = 'NC'
+                    AND NOT EXISTS (SELECT * FROM PHANCONG PC
+                                    WHERE PC.MaDA = DA.MaDA AND PC.MaNV = NV.MaNV))</code></pre>
+  <pre class="code" data-v="e2"><code class="sql">-- cách 2: đếm – điều kiện Phong = 'NC' xuất hiện ở cả hai chỗ
+SELECT NV.MaNV, NV.HoTen
+FROM NHANVIEN NV JOIN PHANCONG PC ON NV.MaNV = PC.MaNV
+  JOIN DEAN DA ON PC.MaDA = DA.MaDA
+WHERE DA.Phong = 'NC'
+GROUP BY NV.MaNV, NV.HoTen
+HAVING COUNT(DISTINCT PC.MaDA) = (SELECT COUNT(*) FROM DEAN WHERE Phong = 'NC')</code></pre>
+  <pre class="code" data-v="e2"><code class="sql">-- cách 3: S trừ đi các đề án người đó tham gia phải rỗng
+SELECT NV.MaNV, NV.HoTen
+FROM NHANVIEN NV
+WHERE NOT EXISTS (SELECT MaDA FROM DEAN WHERE Phong = 'NC'
+                  EXCEPT
+                  SELECT MaDA FROM PHANCONG PC WHERE PC.MaNV = NV.MaNV)</code></pre>
+  <p class="muted">Kết quả: 001, 002, 007.</p>
+  <div class="trap"><ul>
+    <li>Cách đếm mà quên điều kiện của S ở một trong hai chỗ → so số đề án NC của người đó với tổng số đề án của công ty, ra rỗng hoặc sai.</li>
+    <li>Ở <code>NOT EXISTS</code> trong cùng, thiếu một trong hai điều kiện nối (với S và với đối tượng ngoài cùng) thì kết quả sai hoàn toàn.</li>
+    <li>Đề kèm điều kiện cho đối tượng (“bác sĩ chuyên môn …”, “khách đã thanh toán”) thì đặt ở <code>WHERE</code> ngoài cùng, không trộn vào S.</li>
+  </ul></div>
+  <p>Trong đề: câu e của mọi đề, ví dụ <a href="de-ly-thuyet.html#2425-2">2024-25 Đề 2</a> (“đã đặt tất cả các loại vé của lịch bay …”).</p>
+
+  <!-- f -->
+  <h3 id="d-nhieunhat">Dạng f – Nhiều nhất, ít nhất, so với tổng</h3>
+  <p><b>Nhận dạng:</b> “nhiều nhất”, “ít nhất”, “cao nhất”; “với mỗi phòng, … ít nhất”; hoặc so sánh tổng với một cột (“lịch bay đã được đặt hết vé”).</p>
+  <p><b>Cách giải:</b> gom nhóm để có số đếm của từng đối tượng, rồi giữ nhóm có số đếm <code>&gt;= ALL</code> (nhiều nhất) hoặc <code>&lt;= ALL</code> (ít nhất) số đếm của mọi nhóm (slide tr. 61). Cách này tự giữ <b>mọi</b> đối tượng hòa nhau.</p>
+  <p>Ví dụ: nhân viên tham gia nhiều đề án nhất.</p>
+  <pre class="code" data-v="f1"><code class="sql">SELECT NV.MaNV, NV.HoTen, COUNT(PC.MaDA) AS SoDA
+FROM NHANVIEN NV JOIN PHANCONG PC ON NV.MaNV = PC.MaNV
+GROUP BY NV.MaNV, NV.HoTen
+HAVING COUNT(PC.MaDA) &gt;= ALL (SELECT COUNT(MaDA) FROM PHANCONG GROUP BY MaNV)</code></pre>
+  <pre class="code" data-v="f1"><code class="sql">-- cách khác 1 (T-SQL): TOP 1 WITH TIES giữ cả các dòng hòa
+SELECT TOP 1 WITH TIES NV.MaNV, NV.HoTen, COUNT(PC.MaDA) AS SoDA
+FROM NHANVIEN NV JOIN PHANCONG PC ON NV.MaNV = PC.MaNV
+GROUP BY NV.MaNV, NV.HoTen
+ORDER BY COUNT(PC.MaDA) DESC</code></pre>
+  <pre class="code" data-v="f1"><code class="sql">-- cách khác 2: so với MAX lấy từ bảng tạm
+SELECT NV.MaNV, NV.HoTen, COUNT(PC.MaDA) AS SoDA
+FROM NHANVIEN NV JOIN PHANCONG PC ON NV.MaNV = PC.MaNV
+GROUP BY NV.MaNV, NV.HoTen
+HAVING COUNT(PC.MaDA) = (SELECT MAX(T.SL)
+                         FROM (SELECT COUNT(MaDA) AS SL FROM PHANCONG GROUP BY MaNV) AS T)</code></pre>
+  <p class="muted">Kết quả: 002 (4 đề án).</p>
+  <p>Ví dụ hòa nhau: nhân viên tham gia ít đề án nhất.</p>
+  <pre class="code" data-v="f2"><code class="sql">SELECT NV.MaNV, NV.HoTen, COUNT(PC.MaDA) AS SoDA
+FROM NHANVIEN NV JOIN PHANCONG PC ON NV.MaNV = PC.MaNV
+GROUP BY NV.MaNV, NV.HoTen
+HAVING COUNT(PC.MaDA) &lt;= ALL (SELECT COUNT(MaDA) FROM PHANCONG GROUP BY MaNV)</code></pre>
+  <pre class="code" data-v="f2"><code class="sql">SELECT TOP 1 WITH TIES NV.MaNV, NV.HoTen, COUNT(PC.MaDA) AS SoDA
+FROM NHANVIEN NV JOIN PHANCONG PC ON NV.MaNV = PC.MaNV
+GROUP BY NV.MaNV, NV.HoTen
+ORDER BY COUNT(PC.MaDA) ASC</code></pre>
+  <p class="muted">Kết quả: 003, 006 và 008 (cùng 1 đề án). 005 không tham gia đề án nào nên không có trong PHANCONG; nếu đề muốn tính cả người 0 đề án thì phải <code>LEFT JOIN</code> như ví dụ ở dạng d.</p>
+  <p>Ví dụ “với mỗi …”: với mỗi phòng, tìm nhân viên tham gia nhiều đề án nhất. Truy vấn con chỉ so với các nhân viên <b>cùng phòng</b>.</p>
+  <pre class="code" data-v="f3"><code class="sql">SELECT NV.MaPH, NV.MaNV, NV.HoTen, COUNT(PC.MaDA) AS SoDA
+FROM NHANVIEN NV JOIN PHANCONG PC ON NV.MaNV = PC.MaNV
+GROUP BY NV.MaPH, NV.MaNV, NV.HoTen
+HAVING COUNT(PC.MaDA) &gt;= ALL (SELECT COUNT(PC2.MaDA)
+                              FROM NHANVIEN NV2 JOIN PHANCONG PC2 ON NV2.MaNV = PC2.MaNV
+                              WHERE NV2.MaPH = NV.MaPH
+                              GROUP BY NV2.MaNV)</code></pre>
+  <p class="muted">Kết quả: DH – 003, NC – 002, QL – 001.</p>
+  <div class="trap"><ul>
+    <li><code>TOP 1</code> không có <code>WITH TIES</code> làm mất người hòa (trong ví dụ trên chỉ còn 1 trong 3 người 003, 006, 008).</li>
+    <li><code>MAX(COUNT(…))</code> lồng hai hàm gom nhóm báo lỗi trong SQL Server; phải qua bảng tạm hoặc <code>&gt;= ALL</code>.</li>
+    <li>Câu “với mỗi …” mà truy vấn con không có điều kiện cùng nhóm → ra người nhiều nhất toàn công ty, không phải của từng phòng.</li>
+    <li>Câu “đặt hết vé” là so sánh số đã đặt với sức chứa của chính bộ đó (<code>HAVING COUNT(…) = cột sức chứa</code>), không phải “nhiều nhất”. Xem <a href="de-ly-thuyet.html#2425-1">2024-25 Đề 1</a> câu f.</li>
+  </ul></div>
+  <p>Trong đề: câu f năm 2020-21 (nhiều nhất), 2023-24 (với mỗi phòng, ít nhất); năm 2022-23 và 2024-25 câu f là gom nhóm + so sánh. Xem <a href="de-ly-thuyet.html#2324-2">2023-24 Đề 2</a>.</p>
+
+  <div class="note"><p>Lỗi chung khi viết tay: sai tên bảng/cột so với lược đồ đề cho; hiển thị thừa hoặc thiếu cột; dùng cú pháp không phải SQL Server (ví dụ <code>LIMIT</code>); ngày tháng viết theo kiểu <code>dd/mm/yyyy</code> trong chuỗi. Xem bảng <a href="dang-bai.html#tukhoa">từ khóa trong đề → kỹ thuật SQL</a>.</p></div>
+  <p class="src">Nguồn: slide Ch4 tr. 33–35 (câu truy vấn tổng quát, toán tử, hàm), tr. 36 (dữ liệu mẫu), tr. 37–43 (chọn, LIKE, IN, ALL/ANY), tr. 44–46 (kết, kết ngoài), tr. 47–51 (hợp, giao, trừ), tr. 52–61 (hàm, GROUP BY, HAVING, nhiều nhất), tr. 62–63 (phép chia); đề lý thuyết cuối kỳ 2020 → 2025.</p>
+</section>
+
+<!-- ============================ CH5 ============================ -->
+<section class="lesson" id="ch5">
+  <h2><span class="no">5</span>Ràng buộc toàn vẹn (RBTV)</h2>
+  <p class="sum">Câu 1.1 của đề (1.5–2 điểm): “Hãy phát biểu chặt chẽ ràng buộc toàn vẹn sau (bao gồm bối cảnh, nội dung, bảng tầm ảnh hưởng)”. Không viết trigger, không viết SQL.</p>
+
+  <h3>Khái niệm</h3>
+  <p><b>RBTV</b> (Integrity Constraint) là điều kiện bất biến mà mọi thể hiện của các quan hệ phải thỏa ở bất kỳ thời điểm nào. Nó đến từ quy định thực tế (thường nằm trong tân từ). Mục tiêu: dữ liệu luôn nhất quán và đúng ngữ nghĩa thực tế.</p>
+
+  <h3>Ba đặc trưng phải trình bày</h3>
+  <div class="tbl-scroll"><table class="ref">
+    <tr><th>Đặc trưng</th><th>Ý nghĩa</th><th>Viết thế nào</th></tr>
+    <tr><td><b>Bối cảnh</b></td><td>Các quan hệ có thể làm vi phạm RBTV khi thêm, xóa, sửa</td><td>Liệt kê tên quan hệ: <i>Bối cảnh: NHANVIEN, PHONGBAN</i></td></tr>
+    <tr><td><b>Nội dung</b></td><td>Mô tả chặt chẽ RBTV bằng ngôn ngữ hình thức (ngôn ngữ tự nhiên dễ hiểu nhưng thiếu chặt chẽ)</td><td>Dùng ∀, ∃, ∈, ∧, ∨, ⇒, COUNT, Σ</td></tr>
+    <tr><td><b>Bảng tầm ảnh hưởng</b></td><td>Thao tác nào trên quan hệ nào có thể làm vi phạm, để biết khi nào phải kiểm tra</td><td>Bảng: dòng là quan hệ, cột Thêm / Xóa / Sửa</td></tr>
+  </table></div>
+  <p><b>Ký hiệu trong bảng tầm ảnh hưởng:</b></p>
+  <ul>
+    <li><b>+</b> : có thể làm vi phạm RBTV. Ở cột Sửa ghi kèm thuộc tính cần kiểm: <b>+(thuộc tính)</b>.</li>
+    <li><b>−</b> : không làm vi phạm.</li>
+    <li><b>−(*)</b> : không vi phạm vì một lý do đặc biệt; ghi chú lý do bên dưới bảng.</li>
+  </ul>
+  <p>Quy định: thêm và xóa xét trên <b>một bộ</b>; sửa xét <b>từng thuộc tính</b> của một bộ; trước thao tác CSDL đã thỏa RBTV.</p>
+  <div class="note"><p>Đề cuối kỳ luôn có câu “Lưu ý: giá trị của thuộc tính khóa chính không sửa được”. Vì vậy cột Sửa <b>không ghi thuộc tính khóa chính</b>; quan hệ chỉ có khóa chính liên quan thì cột Sửa là “−”.</p></div>
+
+  <h3>Ký hiệu trong nội dung</h3>
+  <div class="tbl-scroll"><table class="mini">
+    <tr><th>Ký hiệu</th><th>Đọc là</th><th>Ví dụ</th></tr>
+    <tr><td>∀t ∈ R</td><td>với mọi bộ t thuộc R</td><td>∀t ∈ PHANCONG: t.THOIGIAN ≤ 60</td></tr>
+    <tr><td>∃s ∈ S</td><td>tồn tại bộ s thuộc S</td><td>∃p ∈ PHONGBAN: d.PHONG = p.MAPHG</td></tr>
+    <tr><td>∧ ∨ ⇒</td><td>và, hoặc, kéo theo (“nếu … thì …”)</td><td>n.NGSINH &lt; ‘1/1/1970’ ⇒ n.LUONG ≥ 10000000</td></tr>
+    <tr><td>COUNT(s ∈ S : điều kiện)(s.thuộc tính)</td><td>số bộ s của S thỏa điều kiện</td><td>COUNT(p ∈ PHANCONG : p.MADA = t.MADA)(p.MaNV) ≤ 10</td></tr>
+    <tr><td>Σ(s ∈ S : điều kiện)(biểu thức)</td><td>tổng biểu thức trên các bộ thỏa điều kiện</td><td>Σ(ct ∈ CTHD : ct.SoHD = h.SoHD)(ct.SL * ct.DonGia)</td></tr>
+    <tr><td>R[A] ⊆ S[B]</td><td>mọi giá trị A của R đều có trong B của S (khóa ngoại)</td><td>DEAN[PHONG] ⊆ PHONGBAN[MAPHG]</td></tr>
+  </table></div>
+
+  <h3>Phân loại RBTV (theo slide, kèm ví dụ của slide)</h3>
+  <div class="tbl-scroll"><table class="ref">
+    <tr><th>Loại</th><th>Ví dụ (slide)</th><th>Nội dung</th><th>Bảng tầm ảnh hưởng (Thêm / Xóa / Sửa)</th></tr>
+    <tr><td colspan="4"><b>Bối cảnh trên một quan hệ</b></td></tr>
+    <tr><td>Miền giá trị</td><td>R1 (tr. 20): thời gian tham gia đề án không quá 60 giờ</td><td>∀t ∈ PHANCONG: t.THOIGIAN ≤ 60</td><td>PHANCONG: + / − / +(ThoiGian)</td></tr>
+    <tr><td>Liên thuộc tính (các thuộc tính trên cùng một bộ)</td><td>R3 (tr. 22): sinh trước 1/1/1970 thì lương tối thiểu 10.000.000</td><td>∀n ∈ NHANVIEN: n.NGSINH &lt; ‘1/1/1970’ ⇒ n.LUONG ≥ 10000000</td><td>NHANVIEN: + / − / +(NgSinh, Luong)</td></tr>
+    <tr><td>Liên bộ (các bộ trên cùng một quan hệ: khóa, duy nhất, số bộ)</td><td>R7 (tr. 27): mỗi dự án có tối đa 10 nhân viên</td><td>∀t ∈ PHANCONG: COUNT(p ∈ PHANCONG : p.MADA = t.MADA)(p.MaNV) ≤ 10</td><td>PHANCONG: + / − / +(MaDA)</td></tr>
+    <tr><td colspan="4"><b>Bối cảnh trên nhiều quan hệ</b></td></tr>
+    <tr><td>Tham chiếu (khóa ngoại, phụ thuộc tồn tại)</td><td>R9 (tr. 32): một dự án do một phòng ban chủ trì</td><td>∀d ∈ DEAN, ∃p ∈ PHONGBAN: d.PHONG = p.MAPHG</td><td>DEAN: + / − / +(Phong)<br>PHONGBAN: − / + / +(MaPHG)</td></tr>
+    <tr><td>Liên bộ, liên quan hệ</td><td>R13 (tr. 35): đề án ở TP.HCM có tối đa 10 nhân viên</td><td>∀d ∈ DEAN: d.DDIEM_DA = ‘TP.HCM’ ⇒ COUNT(p ∈ PHANCONG : p.MaDA = d.MaDA)(p.MANV) ≤ 10</td><td>DEAN: − / − / +(Ddiem_DA)<br>PHANCONG: + / − / +(MaDA)</td></tr>
+    <tr><td>Liên thuộc tính, liên quan hệ</td><td>R15 (tr. 37): ngày thi một môn phải sau ngày kết thúc học môn đó</td><td>∀k ∈ KETQUATHI, ∃g ∈ GIANGDAY: k.MAMH = g.MAMH ∧ g.DENNGAY &lt; k.NGTHI</td><td>GIANGDAY: − / − / +(MaMH, DenNgay)<br>KETQUATHI: + / − / +(MaMH, NgThi)</td></tr>
+    <tr><td>Do thuộc tính tổng hợp (giá trị tính từ quan hệ khác)</td><td>R17 (tr. 40): trị giá hóa đơn bằng tổng thành tiền các chi tiết</td><td>∀h ∈ HOADON: h.TriGia = Σ(ct ∈ CTHD : ct.SoHD = h.SoHD)(ct.SL * ct.DonGia)</td><td>HOADON: + / − / +(TriGia)<br>CTHD: + / + / +(SoHD, SL, DonGia)</td></tr>
+    <tr><td>Do chu trình (hai đường nối giữa các quan hệ)</td><td>R21 (tr. 47): nhân viên chỉ được phân công vào đề án do phòng mình phụ trách</td><td>∀p ∈ PHANCONG, ∃n ∈ NHANVIEN, ∃d ∈ DEAN: n.PHG = d.PHONG ∧ p.MA_NVIEN = n.MANV ∧ p.MADA = d.MADA</td><td>DEAN: − / − / +(Phong)<br>NHANVIEN: − / − / +(Phg)<br>PHANCONG: + / − / +(MaDA, MaNV)</td></tr>
+  </table></div>
+  <p class="muted">Ở R17, Thêm HOADON là “+” vì phải kiểm TriGia = 0; nếu đã có ràng buộc mặc định TriGia = 0 thì ghi −(*) (slide tr. 39–40).</p>
+
+  <h3>Các bước phát biểu một RBTV</h3>
+  <ol class="steps">
+    <li><b>Đọc và gạch chân</b> các quan hệ, thuộc tính xuất hiện trong câu RBTV; tìm thuộc tính nối giữa chúng trong lược đồ (khóa ngoại).</li>
+    <li><b>Bối cảnh</b> = tất cả quan hệ có mặt, kể cả quan hệ trung gian dùng để nối.</li>
+    <li><b>Nội dung</b>: chọn quan hệ “chủ thể” (đối tượng được nói tới: “mỗi lịch bay”, “mỗi loại vé”) đứng sau ∀; quan hệ còn lại đi với ∃ (cần tồn tại), COUNT (đếm) hoặc Σ (tổng). Ghi đủ <b>điều kiện nối</b> và <b>điều kiện ràng buộc</b>.</li>
+    <li><b>Bảng tầm ảnh hưởng</b>: với từng quan hệ, xét Thêm, Xóa, rồi Sửa từng thuộc tính có trong nội dung (trừ khóa chính). Ô nào đặc biệt ghi −(*) và giải thích.</li>
+  </ol>
+
+  <h3>Quy tắc nhanh lập bảng tầm ảnh hưởng</h3>
+  <p>Rút ra từ các ví dụ của slide ở trên và lời giải 8 đề. Luôn kiểm lại bằng câu hỏi “thao tác này có thể làm điều kiện sai không?”.</p>
+  <div class="tbl-scroll"><table class="ref">
+    <tr><th>Quan hệ đóng vai trò</th><th>Thêm</th><th>Xóa</th><th>Sửa</th></tr>
+    <tr><td>Chủ thể (sau ∀)</td><td>+ (hoặc −(*) nếu bộ mới luôn thỏa nhờ giá trị mặc định)</td><td>−</td><td>+(thuộc tính trong điều kiện)</td></tr>
+    <tr><td>Cần tồn tại (sau ∃)</td><td>−</td><td>+ (bộ đang được tham chiếu có thể mất); nếu khóa ngoại đã chặn thì ghi − kèm giải thích</td><td>+(thuộc tính nối, thuộc tính so sánh)</td></tr>
+    <tr><td>Được đếm/cộng, ràng buộc “tối đa” (≤)</td><td>+</td><td>−</td><td>+(thuộc tính nối, thuộc tính được cộng)</td></tr>
+    <tr><td>Được đếm/cộng, ràng buộc “tối thiểu” (≥)</td><td>−</td><td>+</td><td>+(thuộc tính nối, thuộc tính được cộng)</td></tr>
+    <tr><td>Được đếm/cộng, ràng buộc “bằng” (=, thuộc tính tổng hợp)</td><td>+</td><td>+</td><td>+(thuộc tính nối, thuộc tính được cộng)</td></tr>
+  </table></div>
+
+  <h3>Ví dụ đề thi: 2024-25 Đề 2</h3>
+  <p><i>“Số lượng vé tối đa có thể bán của mỗi loại vé phải lớn hơn hoặc bằng số lượng các chi tiết đặt vé đã đặt loại vé đó.”</i></p>
+  <p><b>Bối cảnh:</b> LOAIVE, CTDV</p>
+  <div class="trace">∀lv ∈ LOAIVE:
+   lv.SLVeToiDa ≥ COUNT(ct ∈ CTDV : ct.MaLV = lv.MaLV)(ct.MaCTDV)</div>
+  <table class="mini"><tr><th></th><th>Thêm</th><th>Xóa</th><th>Sửa</th></tr>
+    <tr><td><b>LOAIVE</b></td><td>−</td><td>−</td><td>+(SLVeToiDa)</td></tr>
+    <tr><td><b>CTDV</b></td><td>+</td><td>−</td><td>+(MaLV)</td></tr></table>
+  <p>Thêm LOAIVE là “−” vì loại vé mới chưa có chi tiết đặt vé nào (đếm = 0). Xóa CTDV chỉ làm số đếm giảm. Khóa chính MaLV, MaCTDV không sửa được. Lời giải đủ 8 đề ở trang <a href="de-ly-thuyet.html#2425-2">đề lý thuyết</a>.</p>
+
+  <div class="trap"><ul>
+    <li>Thiếu bối cảnh, hoặc bối cảnh thiếu quan hệ trung gian dùng để nối.</li>
+    <li>Đặt ∃ cho quan hệ chủ thể (∃lv ∈ LOAIVE …) – chỉ cần một loại vé thỏa là xong, sai ý “mỗi loại vé”.</li>
+    <li>COUNT/Σ không ghi điều kiện nối hoặc không ghi thuộc tính được đếm/cộng ở ngoặc sau.</li>
+    <li>Cột Sửa chỉ ghi “+” mà không ghi thuộc tính, hoặc ghi cả thuộc tính khóa chính khi đề đã cấm sửa.</li>
+    <li>Viết câu lệnh SQL, CHECK hay trigger: đề lý thuyết cuối kỳ yêu cầu “RBTV không trigger”, chỉ dùng ngôn ngữ hình thức.</li>
+  </ul></div>
+  <p class="src">Nguồn: slide Ch5 tr. 3–4 (khái niệm), tr. 6–16 (nội dung, bối cảnh, bảng tầm ảnh hưởng), tr. 18–48 (phân loại và ví dụ R1–R22), tr. 49–50 (bảng tầm ảnh hưởng tổng hợp); đề lý thuyết cuối kỳ 2020 → 2025.</p>
+</section>
+
+<!-- ============================ CH6 ============================ -->
+<section class="lesson" id="ch6">
+  <h2><span class="no">6</span>Phụ thuộc hàm và dạng chuẩn</h2>
+  <p class="sum">Câu 2 của đề (2–2.5 điểm) cho R(U, F) và hỏi 3 ý: X → Y có thuộc F<sup>+</sup> không; tìm tất cả các khóa; dạng chuẩn cao nhất (hoặc “có đạt dạng chuẩn 2 không”). Cả 3 ý đều giải máy móc theo thuật toán của slide.</p>
+
+  <h3>Vì sao cần chuẩn hóa</h3>
+  <p>Quan hệ THI(masv, mamh, hoten, tenmonhoc, diem) lặp họ tên sinh viên ở mỗi môn thi. Dư thừa gây <b>bất thường khi sửa</b> (đổi tên ở một dòng, dòng khác vẫn tên cũ), <b>khi thêm</b> (sinh viên chưa thi môn nào không thêm được vì mamh là khóa, không được NULL), <b>khi xóa</b> (xóa lần thi cuối của môn HDT làm mất luôn tên môn). Tách thành SINHVIEN, MONHOC, THI thì hết.</p>
+
+  <h3>Phụ thuộc hàm, hệ tiên đề Armstrong</h3>
+  <p><b>X → Y</b> (X xác định Y) nếu hai bộ bất kỳ bằng nhau trên X thì bằng nhau trên Y: r1[X] = r2[X] ⇒ r1[Y] = r2[Y].</p>
+  <div class="tbl-scroll"><table class="ref">
+    <tr><th>Luật</th><th>Phát biểu</th><th>Ví dụ</th></tr>
+    <tr><td>1. Phản xạ</td><td>Y ⊆ X ⇒ X → Y</td><td>manv, hoten → hoten</td></tr>
+    <tr><td>2. Tăng trưởng</td><td>X → Y ⇒ XZ → YZ</td><td>cmnd → hoten ⇒ cmnd, diachi → hoten, diachi</td></tr>
+    <tr><td>3. Bắc cầu</td><td>X → Y, Y → Z ⇒ X → Z</td><td>manv → maph, maph → tenph ⇒ manv → tenph</td></tr>
+    <tr><td>4. Kết hợp</td><td>X → Y, X → Z ⇒ X → YZ</td><td>manv → hoten, manv → gioitinh ⇒ manv → hoten, gioitinh</td></tr>
+    <tr><td>5. Phân rã</td><td>X → YZ ⇒ X → Y, X → Z</td><td>ngược lại của kết hợp</td></tr>
+    <tr><td>6. Tựa bắc cầu</td><td>X → Y, YZ → W ⇒ XZ → W</td><td>masv → malop, malop, mamh → magv ⇒ masv, mamh → magv</td></tr>
+  </table></div>
+  <p class="muted">Luật 1–3 là tiên đề, 4–6 suy ra từ 1–3. Ví dụ slide tr. 15: F = {A → B, A → C, BC → D}, chứng minh A → D: A → BC (kết hợp 1, 2), BC → D (giả thiết) ⇒ A → D (bắc cầu).</p>
+
+  <h3>Bao đóng và bài toán thành viên (ý 2.1)</h3>
+  <p><b>F<sup>+</sup></b> là tập mọi phụ thuộc hàm suy ra được từ F – rất lớn, không liệt kê được. Thay vào đó dùng <b>bao đóng của tập thuộc tính</b> X<sup>+</sup> = mọi thuộc tính suy được từ X. Tính chất then chốt:</p>
+  <div class="note"><p><b>X → Y ∈ F<sup>+</sup> ⇔ Y ⊆ X<sup>+</sup></b></p></div>
+  <p><b>Thuật toán tính X<sup>+</sup>:</b> bắt đầu X<sup>+</sup> = X; lặp: nếu có Z → V trong F mà Z ⊆ X<sup>+</sup> và V ⊄ X<sup>+</sup> thì X<sup>+</sup> = X<sup>+</sup> ∪ V; dừng khi một vòng không thêm được gì.</p>
+  <div class="trace">Ví dụ (slide tr. 28, 30): R(ABCDEGH), F = {B → A, DA → CE, D → H, GH → C, AC → D}. Hỏi AC → E ∈ F⁺?
+AC⁺ = AC
+AC⁺ = ACD      (vì AC → D)
+AC⁺ = ACDE     (vì DA → CE)
+AC⁺ = ACDEH    (vì D → H)
+Vì E ⊆ AC⁺ nên AC → E ∈ F⁺.</div>
+  <p>Trình bày khi thi: mỗi dòng ghi <b>vì PTH nào</b>; kết luận nêu rõ thuộc tính nào ∈ / ∉ X<sup>+</sup>. Khi Y có thuộc tính không nằm trong X<sup>+</sup> thì X → Y ∉ F<sup>+</sup>.</p>
+
+  <h3>Khóa và thuật toán tìm mọi khóa (ý 2.2)</h3>
+  <p>K là <b>khóa</b> của Q nếu K<sup>+</sup> = Q<sup>+</sup> và không có K' ⊂ K mà K'<sup>+</sup> = Q<sup>+</sup>. <b>Thuộc tính khóa</b> là thuộc tính nằm trong <i>ít nhất một</i> khóa; còn lại là thuộc tính không khóa. Tập chứa một khóa là siêu khóa.</p>
+  <p>Chia thuộc tính thành 4 tập theo vị trí trong F:</p>
+  <div class="tbl-scroll"><table class="mini">
+    <tr><th>Tập</th><th>Chỉ ở vế trái</th><th>Chỉ ở vế phải</th><th>Có ở cả hai vế</th><th>Không xuất hiện</th></tr>
+    <tr><td></td><td><b>N</b> (nguồn)</td><td><b>Đ</b> (đích)</td><td><b>TG</b> (trung gian)</td><td><b>T</b> (treo)</td></tr>
+    <tr><td>Có trong khóa?</td><td>có trong mọi khóa</td><td>không bao giờ</td><td>phải thử</td><td>có trong mọi khóa</td></tr>
+  </table></div>
+  <ol class="steps">
+    <li><b>Bước 1:</b> tìm T, N; tính (N ∪ T)<sup>+</sup>. Nếu = Q<sup>+</sup> thì N ∪ T là <b>khóa duy nhất</b>, dừng.</li>
+    <li><b>Bước 2:</b> tìm TG; liệt kê CTG = mọi tập con khác rỗng của TG, xếp từ ít đến nhiều thuộc tính.</li>
+    <li><b>Bước 3:</b> lập bảng Xi | N ∪ Xi | (N ∪ Xi)<sup>+</sup>. Dòng nào (N ∪ Xi)<sup>+</sup> = Q<sup>+</sup> thì N ∪ Xi là khóa và <b>loại các Xi sau chứa Xi này</b> (chúng chỉ là siêu khóa).</li>
+  </ol>
+  <div class="trace">Ví dụ (slide tr. 46): Q(ABCDEG), F = {AE → C, CG → A, BD → G, GA → E}
+Bước 1: T = ∅; N = {B, D}; (N ∪ T)⁺ = BDG ≠ Q⁺
+Bước 2: TG = {A, C, E, G}; CTG = {A, C, E, G, AC, AE, AG, CE, CG, EG, ACE, ACG, AEG, CEG, ACEG}
+Bước 3:  Xi   N ∪ Xi   (N ∪ Xi)⁺
+         A    BDA      ABCDEG = Q⁺  → khóa BDA, loại AC, AE, AG, ACE, ACG, AEG, ACEG
+         C    BDC      ABCDEG = Q⁺  → khóa BDC, loại CE, CG, CEG
+         E    BDE      BDEG
+         G    BDG      BDG
+         EG   BDEG     BDEG
+Kết luận: Q có 2 khóa BDA, BDC.</div>
+
+  <h3>Các loại phụ thuộc hàm</h3>
+  <ul>
+    <li><b>Riêng phần</b> (partial): X → Z mà có Y ⊂ X cũng xác định Z. Ví dụ AB → C và B → C thì C phụ thuộc riêng phần vào AB.</li>
+    <li><b>Đầy đủ</b> (full): X → A mà không tập con thực sự nào của X xác định A.</li>
+    <li><b>Bắc cầu</b> (transitive): X → A qua trung gian Y: X → Y, Y → A, Y ↛ X và A ∉ XY.</li>
+  </ul>
+
+  <h3>Các dạng chuẩn (ý 2.3)</h3>
+  <div class="tbl-scroll"><table class="ref">
+    <tr><th>Dạng chuẩn</th><th>Điều kiện</th><th>Cách kiểm</th></tr>
+    <tr><td><b>1NF</b></td><td>Mọi thuộc tính chỉ chứa giá trị nguyên tố (không là danh sách, không phức hợp)</td><td>Câu 2 của đề luôn coi lược đồ đã đạt 1NF</td></tr>
+    <tr><td><b>2NF</b></td><td>1NF và mọi thuộc tính <b>không khóa</b> phụ thuộc <b>đầy đủ</b> vào mọi khóa</td><td>Với mỗi khóa K, xét mọi tập con thực sự S ⊂ K: nếu S<sup>+</sup> chứa thuộc tính không khóa thì <b>không đạt</b> 2NF</td></tr>
+    <tr><td><b>3NF</b></td><td>Mọi X → A ∈ F (A ∉ X): X là siêu khóa <b>hoặc</b> A là thuộc tính khóa</td><td>Phân rã vế phải, xét từng X → A</td></tr>
+    <tr><td><b>BCNF</b></td><td>Mọi X → A ∈ F (A ∉ X): X là siêu khóa</td><td>Mọi vế trái đều chứa một khóa</td></tr>
+  </table></div>
+  <p><b>Dạng chuẩn cao nhất</b> (slide tr. 75): tìm mọi khóa → kiểm BCNF, đạt thì dừng → kiểm 3NF → kiểm 2NF → không đạt 2NF thì kết luận 1NF.</p>
+  <div class="note"><ul>
+    <li>Mọi khóa chỉ có 1 thuộc tính, hoặc Q không có thuộc tính không khóa ⇒ Q đạt 2NF (slide tr. 61). Mọi thuộc tính đều là thuộc tính khóa ⇒ Q đạt 3NF (slide tr. 69).</li>
+    <li>Kiểm 3NF/BCNF trên F đã <b>phân rã vế phải</b>: C → BD tách thành C → B và C → D rồi xét từng cái (slide tr. 67).</li>
+  </ul></div>
+  <div class="trace">Ví dụ (slide tr. 76–77): Q(ABCDEG), F = {AE → G, AC → E, BD → G, E → C}
+Khóa: ABDC, ABDE → thuộc tính khóa A, B, C, D, E; không khóa: G
+BCNF: AE → G, AE không là siêu khóa → không đạt
+3NF : AE → G, AE không là siêu khóa và G không là thuộc tính khóa → không đạt
+2NF : AE ⊂ ABDE (khóa), (AE)⁺ = AEGC chứa G không khóa → không đạt
+⇒ Q chỉ đạt dạng chuẩn 1.</div>
+
+  <div class="trap"><ul>
+    <li>Kiểm 2NF chỉ với một khóa trong khi Q có nhiều khóa; hoặc xét cả tập con chứa nguyên khóa (phải là tập con <b>thực sự</b>).</li>
+    <li>Nhầm “thuộc tính khóa” với “thuộc tính của khóa chính”: thuộc tính nằm trong bất kỳ khóa nào cũng là thuộc tính khóa.</li>
+    <li>Ở bảng tìm khóa, không loại các Xi chứa khóa đã tìm → kết luận siêu khóa là khóa.</li>
+    <li>Kết luận “đạt 3NF” nhưng chưa nêu PTH nào làm hỏng BCNF; kết luận “không đạt” mà không chỉ ra PTH vi phạm cụ thể.</li>
+    <li>Ý “có đạt 2NF không” (đề 2020-21, 2023-24) chỉ cần kiểm 2NF, nhưng vẫn phải tìm khóa trước.</li>
+  </ul></div>
+  <p class="src">Nguồn: slide Ch6 tr. 3–7 (bất thường dữ liệu), tr. 10–20 (phụ thuộc hàm, Armstrong), tr. 21–35 (bao đóng, bài toán thành viên), tr. 36–46 (khóa, thuật toán tìm khóa), tr. 47–48 (loại phụ thuộc hàm), tr. 50–77 (1NF → BCNF, dạng chuẩn cao nhất), tr. 78–86 (bài tập có lời giải).</p>
+
+  <h3>Máy tính phụ thuộc hàm</h3>
+  <div class="sim calc" id="fd-calc">
+    <div class="sim-h"><b>Nhập R(U, F) để máy giải từng bước như cách trình bày ở trên</b><span class="badge">tự giải</span></div>
+    <div class="sim-b">
+      <div class="ctrl"><label>Ví dụ có sẵn <select id="fc-ex"></select></label></div>
+      <div class="ctrl"><label>U = <input type="text" id="fc-u" size="14" autocomplete="off" spellcheck="false"></label></div>
+      <label class="fc-lbl" for="fc-f">F = (mỗi PTH cách nhau bằng dấu phẩy hoặc xuống dòng, mũi tên → hoặc -&gt;)</label>
+      <textarea id="fc-f" rows="2" spellcheck="false"></textarea>
+      <div class="ctrl">
+        <label>X = <input type="text" id="fc-x" size="6" autocomplete="off" spellcheck="false"></label>
+        <label>Y = <input type="text" id="fc-y" size="6" autocomplete="off" spellcheck="false"></label>
+        <button type="button" class="btn" data-act="member">X → Y ∈ F⁺?</button>
+      </div>
+      <div class="ctrl">
+        <button type="button" class="btn" data-act="keys">Tìm mọi khóa</button>
+        <button type="button" class="btn" data-act="nf">Dạng chuẩn cao nhất</button>
+        <button type="button" class="btn" data-act="2nf">Có đạt 2NF?</button>
+      </div>
+      <div id="fc-out" aria-live="polite"></div>
+    </div>
+  </div>
+  <p class="muted">Máy tính dùng cùng thuật toán với lời giải Câu 2 ở trang đề; thuật toán đã được kiểm bằng cách vét cạn mọi tập con trên 2000 bộ F ngẫu nhiên.</p>
+</section>
+
+</main>
+</div>
+<footer class="foot">Tài liệu tự soạn từ slide Cơ sở dữ liệu (Khoa Hệ thống Thông tin – UIT, cập nhật 2026) và đề thi các năm. Nội dung tham khảo, không thay thế slide và bài giảng trên lớp.</footer>
+
+<script src="assets/fd.js"></script>
+<script src="assets/fd-ui.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const EX = [
+    { t: 'Slide Ch6 tr. 76 – dạng chuẩn 1NF', U: 'ABCDEG', F: 'AE → G, AC → E, BD → G, E → C', X: 'AE', Y: 'G' },
+    { t: 'Slide Ch6 tr. 28 – bao đóng AC⁺', U: 'ABCDEGH', F: 'B → A, DA → CE, D → H, GH → C, AC → D', X: 'AC', Y: 'E' },
+    { t: 'Slide Ch6 tr. 46 – 2 khóa BDA, BDC', U: 'ABCDEG', F: 'AE → C, CG → A, BD → G, GA → E', X: 'BD', Y: 'A' },
+    { t: 'Slide Ch6 tr. 74 – đạt BCNF', U: 'ABCDEI', F: 'ACD → EBI, CE → AD', X: 'CE', Y: 'B' },
+    { t: 'Slide Ch6 tr. 82 – khóa AD, BD', U: 'ABCD', F: 'AD → B, AB → C, B → A', X: 'B', Y: 'C' },
+  ];
+  const sel = $('fc-ex');
+  sel.innerHTML = EX.map((e, i) => `<option value="${i}">${e.t}</option>`).join('');
+  const load = i => { const e = EX[i]; $('fc-u').value = e.U; $('fc-f').value = e.F; $('fc-x').value = e.X; $('fc-y').value = e.Y; $('fc-out').innerHTML = ''; };
+  sel.addEventListener('change', () => load(sel.value));
+  load(0);
+
+  const letters = v => [...new Set(v.toUpperCase().replace(/[^A-Z]/g, ''))].join('');
+  function run(act) {
+    const out = $('fc-out'), bad = m => { out.innerHTML = `<p class="err">${m}</p>`; };
+    const U = letters($('fc-u').value), F = FD.parseF($('fc-f').value);
+    if (!U) return bad('Nhập tập thuộc tính U, ví dụ ABCDEG.');
+    if (U.length > 12) return bad('U tối đa 12 thuộc tính.');
+    if (!F.length) return bad('Chưa đọc được phụ thuộc hàm nào. Gõ theo mẫu: A → BC, BD → E');
+    const extra = [...new Set(F.flat().join(''))].filter(c => !U.includes(c));
+    if (extra.length) return bad(`F có thuộc tính không nằm trong U: ${extra.join(', ')}`);
+    let html = `<p class="muted">Đã đọc F = {${FD.fmt(F)}}</p>`;
+    if (act === 'member') {
+      const X = letters($('fc-x').value), Y = letters($('fc-y').value);
+      if (!X || !Y) return bad('Nhập X và Y, ví dụ X = AC, Y = E.');
+      const out2 = [...X + Y].filter(c => !U.includes(c));
+      if (out2.length) return bad(`X, Y có thuộc tính không nằm trong U: ${out2.join(', ')}`);
+      html += FDUI.member(F, X, Y);
+    } else if (act === 'keys') html += FDUI.keys(U, F).html;
+    else html += FDUI.nf(U, F, act);
+    out.innerHTML = html;
+  }
+  document.querySelectorAll('#fd-calc [data-act]').forEach(b => b.addEventListener('click', () => run(b.dataset.act)));
+})();
+</script>
+<script src="assets/app.js"></script>
+</body>
+</html>
