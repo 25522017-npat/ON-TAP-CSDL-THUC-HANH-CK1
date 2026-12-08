@@ -5,13 +5,6 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  /* ---------------- giao diện sáng / tối ---------------- */
-  const root = document.documentElement;
-  $$('.theme-btn').forEach(b => b.addEventListener('click', () => {
-    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    try { localStorage.setItem('theme', root.dataset.theme); } catch (e) { /* chế độ riêng tư */ }
-  }));
-
   /* ---------------- tô màu cú pháp T-SQL ---------------- */
   const KW = new Set(('SELECT FROM WHERE AND OR NOT IN IS NULL LIKE BETWEEN EXISTS ALL ANY SOME AS ON JOIN INNER LEFT RIGHT FULL OUTER CROSS ' +
     'GROUP BY HAVING ORDER ASC DESC DISTINCT TOP WITH TIES PERCENT UNION INTERSECT EXCEPT INSERT INTO VALUES UPDATE SET DELETE CREATE ALTER ' +

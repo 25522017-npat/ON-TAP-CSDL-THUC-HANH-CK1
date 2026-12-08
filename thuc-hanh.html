@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bài học SQL Server – Ôn thi CSDL cuối kỳ</title>
+<meta name="description" content="Học các câu lệnh SQL Server cho bài thi thực hành CSDL: DDL, ràng buộc, trigger, truy vấn, gom nhóm, phép chia, dạng chuẩn – có mô phỏng trực quan.">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="th" data-toc>
+<script src="assets/shell.js"></script>
+
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Mục lục">
+  <p>Mục lục</p>
+  <a href="#bando"><b>0</b>Bản đồ kiến thức</a>
+  <a href="#csdl"><b>1</b>CSDL mẫu QLCF</a>
+  <a href="#ddl"><b>2</b>DDL – tạo &amp; sửa bảng</a>
+  <a href="#rbtv"><b>3</b>Ràng buộc toàn vẹn</a>
+  <a href="#dml"><b>4</b>DML – thêm, sửa, xóa</a>
+  <a href="#select"><b>5</b>SELECT cơ bản</a>
+  <a href="#ham"><b>6</b>Hàm &amp; biểu thức</a>
+  <a href="#join"><b>7</b>JOIN – kết bảng</a>
+  <a href="#long"><b>8</b>Truy vấn lồng</a>
+  <a href="#taphop"><b>9</b>Phép toán tập hợp</a>
+  <a href="#gomnhom"><b>10</b>GROUP BY – gom nhóm</a>
+  <a href="#nhieunhat"><b>11</b>Dạng “nhiều nhất”</a>
+  <a href="#phepchia"><b>12</b>Phép chia “tất cả”</a>
+  <a href="#trigger"><b>13</b>Trigger</a>
+  <a href="#tsql"><b>14</b>T-SQL, View, Proc, Function</a>
+  <a href="#chuong6"><b>15</b>Chương 6 – Dạng chuẩn</a>
+  <a href="#meothi"><b>16</b>Mẹo làm bài thi</a>
+</nav>
+
+<main class="content">
+
+<div class="hero">
+  <p class="kicker">Ôn thi thực hành Cơ sở dữ liệu · SQL Server</p>
+  <h1>Học SQL bằng cách nhìn dữ liệu chạy</h1>
+  <p class="lede">Mỗi phần gồm: lệnh dùng để làm gì, cú pháp, ví dụ chạy được, bẫy hay mất điểm và một <b>mô phỏng</b> để bạn bấm thử.
+    Tất cả ví dụ dùng chung một CSDL “Quản lý quán cà phê” (QLCF), dữ liệu lấy thật từ SQL Server, và nối thẳng tới đề tổng hợp có lời giải.</p>
+  <div class="cta"><a class="btn primary" href="#bando">Bắt đầu học</a><a class="btn" href="de-thi.html">Làm đề tổng hợp (66 câu)</a><a class="btn" href="sql/QLCF_DeTongHop_LoiGiai.sql" download>Tải file .sql lời giải</a></div>
+  <p class="muted" style="font-size:14px">Thuật ngữ quan trọng giữ tiếng Anh, nghĩa tiếng Việt để trong ngoặc. Ví dụ có dấu <code>N'...'</code> là chuỗi Unicode (tiếng Việt có dấu).</p>
+</div>
+
+<!-- ============================ 0. BẢN ĐỒ ============================ -->
+<section class="lesson" id="bando">
+  <h2><span class="no">0</span>Bản đồ kiến thức</h2>
+  <p class="sum">SQL chia thành vài nhóm lệnh. Biết lệnh thuộc nhóm nào giúp bạn đọc đề nhanh và không nhầm cú pháp.</p>
+  <div class="tbl-scroll"><table class="ref">
+    <tr><th>Nhóm</th><th>Dùng để</th><th>Lệnh chính</th><th>Phần</th></tr>
+    <tr><td><b>DDL</b> (Data Definition Language – ngôn ngữ định nghĩa dữ liệu)</td><td>Tạo / sửa / xóa <i>cấu trúc</i>: CSDL, bảng, cột, ràng buộc, trigger, view</td><td><code>CREATE</code> <code>ALTER</code> <code>DROP</code> <code>TRUNCATE</code></td><td><a href="#ddl">2</a>, <a href="#rbtv">3</a>, <a href="#trigger">13</a></td></tr>
+    <tr><td><b>DML</b> (Data Manipulation Language – thao tác dữ liệu)</td><td>Thêm / sửa / xóa <i>dòng dữ liệu</i></td><td><code>INSERT</code> <code>UPDATE</code> <code>DELETE</code></td><td><a href="#dml">4</a></td></tr>
+    <tr><td><b>DQL</b> (Data Query Language – truy vấn)</td><td>Lấy dữ liệu ra xem, thống kê</td><td><code>SELECT</code></td><td><a href="#select">5</a> → <a href="#phepchia">12</a></td></tr>
+    <tr><td><b>TCL</b> (Transaction Control – điều khiển giao dịch)</td><td>Gom nhiều lệnh thành 1 giao dịch, hủy hoặc xác nhận</td><td><code>BEGIN TRAN</code> <code>COMMIT</code> <code>ROLLBACK</code></td><td><a href="#dml">4</a>, <a href="#trigger">13</a></td></tr>
+    <tr><td><b>DCL</b> (Data Control Language – phân quyền)</td><td>Cấp / thu hồi quyền cho người dùng (hầu như không có trong đề thực hành)</td><td><code>GRANT</code> <code>REVOKE</code></td><td>–</td></tr>
+  </table></div>
+
+  <h3>Đề thi thực hành trông như thế nào?</h3>
+  <p>Đề HK1 2024-2025 (75 phút, không dùng tài liệu) cho một lược đồ CSDL kèm bảng thuộc tính, rồi yêu cầu:</p>
+  <div class="tbl-scroll"><table class="ref">
+    <tr><th>Câu</th><th>Nội dung</th><th>Điểm</th><th>Học ở</th></tr>
+    <tr><td>1</td><td>Tạo CSDL gồm các quan hệ, khai báo khóa chính, khóa ngoại</td><td>3</td><td><a href="#ddl">DDL</a></td></tr>
+    <tr><td>2.1 – 2.2</td><td>Ràng buộc miền giá trị (“từ 10 đến 50”, “chỉ nhận một trong hai giá trị…”)</td><td>0.5 + 0.5</td><td><a href="#rbtv">CHECK</a></td></tr>
+    <tr><td>2.3</td><td>Ràng buộc liên bảng / giá trị tính toán → viết <b>trigger</b></td><td>1</td><td><a href="#trigger">Trigger</a></td></tr>
+    <tr><td>3.1 – 3.5</td><td>5 câu truy vấn: kết bảng, “cả… và…”, “tất cả”, “với mỗi…”, “trong các… nhiều nhất”</td><td>5 × 1</td><td><a href="#join">7</a> → <a href="#phepchia">12</a></td></tr>
+  </table></div>
+  <div class="tip"><p>Lộ trình học: đọc phần lý thuyết → bấm thử mô phỏng → làm các câu “Luyện ngay” trong đề tổng hợp (tự viết trước rồi mới mở lời giải). Phần <a href="#meothi">16</a> gom các mẫu câu hay ra để ôn nhanh trước giờ thi.</p></div>
+</section>
+
+<!-- ============================ 1. CSDL MẪU ============================ -->
+<section class="lesson" id="csdl">
+  <h2><span class="no">1</span>CSDL mẫu: Quản lý quán cà phê</h2>
+  <p class="sum">5 bảng, đủ các kiểu quan hệ hay gặp trong đề: 1–nhiều, nhiều–nhiều (qua bảng chi tiết), khóa chính 2 cột và khóa ngoại tự tham chiếu.</p>
+  <div class="sim" data-sim="schema"></div>
+  <div class="tbl-scroll"><table class="ref">
+    <tr><th>Bảng</th><th>Ý nghĩa</th><th>Điểm cần để ý</th></tr>
+    <tr><td><code>NHANVIEN</code></td><td>Nhân viên, MaQL = người quản lý trực tiếp</td><td>Khóa ngoại tự tham chiếu (MaQL → MaNV). NV01 không có quản lý; NV06 chưa lập hóa đơn nào.</td></tr>
+    <tr><td><code>KHACHHANG</code></td><td>Khách hàng thành viên</td><td>KH07 chưa có số điện thoại (NULL) và chưa mua lần nào.</td></tr>
+    <tr><td><code>MON</code></td><td>Món nước / bánh</td><td>4 loại: Cà phê, Trà, Sinh tố, Bánh. BN02 chưa bán được ly nào.</td></tr>
+    <tr><td><code>HOADON</code></td><td>Hóa đơn bán hàng</td><td>HD005, HD015 là khách vãng lai (MaKH = NULL); HD015, HD016 chưa thanh toán.</td></tr>
+    <tr><td><code>CTHD</code></td><td>Chi tiết hóa đơn (món nào, bao nhiêu ly)</td><td>Khóa chính 2 cột (SoHD, MaMon). Nối HOADON với MON (quan hệ nhiều–nhiều).</td></tr>
+  </table></div>
+  <div class="note"><p>Dữ liệu cố ý có <b>NULL</b>, khách chưa mua, món chưa bán, nhân viên chưa lập hóa đơn… vì đó chính là những chỗ làm câu truy vấn ra sai. Mô phỏng trong trang dùng dữ liệu ở trạng thái sau Câu 4 của đề tổng hợp (TongTien, DiemTL, LoaiKH đã được tính).</p></div>
+</section>
+
+<!-- ============================ 2. DDL ============================ -->
+<section class="lesson" id="ddl">
+  <h2><span class="no">2</span>DDL – tạo và sửa cấu trúc</h2>
+  <p class="sum">Câu 1 của đề (3 điểm) chỉ cần phần này: tạo CSDL, tạo bảng đúng kiểu dữ liệu, khai báo khóa chính và khóa ngoại.</p>
+
+  <h3>Tạo và chọn CSDL</h3>
+<pre class="code" data-run="no"><code class="sql">CREATE DATABASE QLCF;
+GO
+USE QLCF;          -- mọi lệnh sau chạy trên CSDL QLCF
+GO
+-- Xóa CSDL (phải USE master trước, không xóa được CSDL đang dùng)
+-- USE master; DROP DATABASE QLCF;</code></pre>
+  <p><code>GO</code> không phải lệnh SQL mà là dấu <b>batch separator</b> (ngắt lô lệnh) của SSMS: các lệnh trước GO được gửi lên server và chạy xong rồi mới tới phần sau.</p>
+
+  <h3>Kiểu dữ liệu hay dùng</h3>
+  <div class="tbl-scroll"><table class="ref">
+    <tr><th>Kiểu</th><th>Dùng cho</th><th>Ghi chú</th></tr>
+    <tr><td><code>char(n)</code></td><td>Mã cố định độ dài: <code>MaNV char(5)</code></td><td>Luôn chiếm n ký tự, thiếu thì đệm khoảng trắng</td></tr>
+    <tr><td><code>varchar(n)</code></td><td>Chuỗi không dấu, độ dài thay đổi: số điện thoại</td><td>Không lưu được tiếng Việt có dấu</td></tr>
+    <tr><td><code>nvarchar(n)</code></td><td>Chuỗi tiếng Việt: họ tên, tên món</td><td>Giá trị phải viết <code>N'Trà sữa'</code> (có chữ N)</td></tr>
+    <tr><td><code>int</code>, <code>tinyint</code></td><td>Số nguyên: số lượng, điểm</td><td><code>int / int</code> cho ra số nguyên (10/3 = 3)</td></tr>
+    <tr><td><code>money</code>, <code>float</code>, <code>numeric(p,s)</code></td><td>Tiền, số thực</td><td>Đề hay cho <code>money</code> cho giá, <code>float</code> cho diện tích</td></tr>
+    <tr><td><code>smalldatetime</code>, <code>date</code>, <code>datetime</code></td><td>Ngày, ngày giờ</td><td>Ghi giá trị dạng <code>'20241224'</code> (yyyymmdd) là an toàn nhất</td></tr>
+  </table></div>
+
+  <h3>CREATE TABLE và 3 cách khai báo khóa</h3>
+<pre class="code" data-run="no"><code class="sql">CREATE TABLE HOADON (
+    SoHD      char(5)  PRIMARY KEY,                                  -- ① mức cột (column-level)
+    NgayHD    smalldatetime,
+    MaKH      char(5)  FOREIGN KEY REFERENCES KHACHHANG(MaKH),         -- ① khóa ngoại mức cột
+    MaNV      char(5),
+    TongTien  money,
+    PTTT      nvarchar(20),
+    TrangThai nvarchar(20),
+    CONSTRAINT FK_HD_NV FOREIGN KEY (MaNV) REFERENCES NHANVIEN(MaNV)  -- ② mức bảng (table-level), có tên
+);
+
+CREATE TABLE CTHD (
+    SoHD      char(5),
+    MaMon     char(5),
+    SoLuong   int,
+    ThanhTien money,
+    CONSTRAINT PK_CTHD     PRIMARY KEY (SoHD, MaMon),                 -- khóa 2 cột: BẮT BUỘC mức bảng
+    CONSTRAINT FK_CTHD_HD  FOREIGN KEY (SoHD) REFERENCES HOADON(SoHD) ON DELETE CASCADE,
+    CONSTRAINT FK_CTHD_MON FOREIGN KEY (MaMon) REFERENCES MON(MaMon)
+);
+
+-- ③ sau khi tạo bảng, bằng ALTER TABLE (dùng cho khóa ngoại tự tham chiếu / vòng tròn)
+ALTER TABLE NHANVIEN ADD CONSTRAINT FK_NV_QL FOREIGN KEY (MaQL) REFERENCES NHANVIEN(MaNV);</code></pre>
+  <ul>
+    <li><b>Primary Key</b> (khóa chính): không trùng, không NULL; mỗi bảng đúng 1 khóa chính (có thể gồm nhiều cột).</li>
+    <li><b>Foreign Key</b> (khóa ngoại): giá trị phải có trong cột được tham chiếu (hoặc là NULL). Kiểu dữ liệu 2 bên phải giống nhau.</li>
+    <li><b>ON DELETE CASCADE</b> (xóa dây chuyền): xóa hóa đơn thì chi tiết của nó tự xóa theo. Không có nó, xóa hóa đơn còn chi tiết sẽ báo lỗi khóa ngoại.</li>
+    <li>Đặt tên ràng buộc (<code>CONSTRAINT PK_CTHD …</code>) để sau này còn <code>DROP CONSTRAINT</code> được; không đặt thì SQL Server tự sinh tên kiểu <code>PK__MON__3A5B29A8…</code>.</li>
+  </ul>
+  <div class="trap">
+    <p><b>Thứ tự tạo bảng:</b> bảng được tham chiếu phải có trước (KHACHHANG, NHANVIEN, MON → HOADON → CTHD). Thứ tự <b>xóa bảng</b> thì ngược lại: con trước, cha sau.
+    Khóa ngoại chỉ được tham chiếu tới cột là <b>khóa chính hoặc UNIQUE</b> của bảng kia.</p>
+  </div>
+
+  <h3>ALTER TABLE – sửa bảng đã có</h3>
+<pre class="code" data-run="no"><code class="sql">ALTER TABLE MON ADD GhiChu varchar(20);              -- thêm cột
+GO
+ALTER TABLE MON ALTER COLUMN GhiChu nvarchar(100);   -- đổi kiểu dữ liệu của cột
+GO
+EXEC sp_rename 'MON.GhiChu', 'MoTa', 'COLUMN';       -- đổi tên cột (SQL Server không có RENAME COLUMN)
+GO
+ALTER TABLE MON DROP COLUMN MoTa;                    -- xóa cột
+GO
+EXEC sp_rename 'MON', 'THUCDON';                     -- đổi tên bảng
+GO</code></pre>
+<pre class="code"><code class="sql">-- Thêm / xóa ràng buộc
+ALTER TABLE NHANVIEN ADD CONSTRAINT CK_NV_Luong CHECK (Luong &gt;= 5000000);
+ALTER TABLE NHANVIEN DROP CONSTRAINT CK_NV_Luong;</code></pre>
+
+  <h3>IDENTITY, DROP, TRUNCATE</h3>
+<pre class="code" data-run="no"><code class="sql">CREATE TABLE NHATKY (
+    MaNK     int IDENTITY(1,1) PRIMARY KEY,   -- số tự tăng: bắt đầu 1, mỗi lần +1
+    NoiDung  nvarchar(200),
+    ThoiGian datetime DEFAULT GETDATE()       -- không nhập thì lấy thời điểm hiện tại
+);
+INSERT INTO NHATKY (NoiDung) VALUES (N'Mở ca sáng');   -- KHÔNG truyền giá trị cho MaNK
+
+TRUNCATE TABLE NHATKY;   -- xóa sạch dữ liệu, đếm IDENTITY lại từ 1, giữ cấu trúc
+DROP TABLE NHATKY;       -- xóa luôn cả bảng</code></pre>
+  <div class="apply"><a href="de-thi.html#q1.1">1.1</a><a href="de-thi.html#q1.2">1.2</a><a href="de-thi.html#q1.3">1.3</a><a href="de-thi.html#q1.4">1.4</a><a href="de-thi.html#q1.5">1.5</a></div>
+</section>
+
+<!-- ============================ 3. RÀNG BUỘC ============================ -->
+<section class="lesson" id="rbtv">
+  <h2><span class="no">3</span>Ràng buộc toàn vẹn (RBTV)</h2>
+  <p class="sum">Integrity constraint (ràng buộc toàn vẹn) là luật dữ liệu phải thỏa. Câu hỏi đầu tiên luôn là: luật này cài bằng <b>CHECK</b> được không, hay phải dùng <b>trigger</b>?</p>
+  <div class="tbl-scroll"><table class="ref">
+    <tr><th>Loại ràng buộc</th><th>Ví dụ trong QLCF</th><th>Cài bằng</th></tr>
+    <tr><td>Miền giá trị</td><td>DonGia từ 10,000 đến 200,000; TrangThai chỉ nhận 2 giá trị</td><td><code>CHECK</code></td></tr>
+    <tr><td>Liên thuộc tính (cùng 1 dòng, cùng 1 bảng)</td><td>NgayVL ≥ NgaySinh + 18 năm</td><td><code>CHECK</code> nhiều cột</td></tr>
+    <tr><td>Khóa, duy nhất</td><td>Không trùng mã, không trùng số điện thoại</td><td><code>PRIMARY KEY</code>, <code>UNIQUE</code></td></tr>
+    <tr><td>Tham chiếu</td><td>MaKH của hóa đơn phải là khách có thật</td><td><code>FOREIGN KEY</code></td></tr>
+    <tr><td>Liên bộ / liên quan hệ (nhiều dòng hoặc nhiều bảng)</td><td>NgayHD ≥ NgayDK của khách; ThanhTien = SoLuong × DonGia của MON; tối đa 5 hóa đơn/ngày</td><td><b>Trigger</b> (<a href="#trigger">phần 13</a>)</td></tr>
+  </table></div>
+  <div class="note"><p>CHECK chỉ “nhìn thấy” các cột của <b>đúng 1 dòng trong 1 bảng</b>. Hễ điều kiện cần dữ liệu của bảng khác hoặc của dòng khác → trigger.</p></div>
+
+  <h3>CHECK, UNIQUE, DEFAULT</h3>
+<pre class="code"><code class="sql">ALTER TABLE MON       ADD CONSTRAINT CK_MON_DonGia2  CHECK (DonGia BETWEEN 10000 AND 200000);
+ALTER TABLE HOADON    ADD CONSTRAINT CK_HD_PTTT2     CHECK (PTTT IN (N'Tiền mặt', N'Chuyển khoản'));
+ALTER TABLE NHANVIEN  ADD CONSTRAINT CK_NV_Tuoi18b   CHECK (DATEADD(YEAR, 18, NgaySinh) &lt;= NgayVL);
+ALTER TABLE KHACHHANG ADD CONSTRAINT UQ_KH_SoDT2     UNIQUE (SoDT);
+ALTER TABLE HOADON    ADD CONSTRAINT DF_HD_PTTT      DEFAULT N'Tiền mặt' FOR PTTT;   -- DEFAULT có cú pháp FOR</code></pre>
+  <p class="muted" style="font-size:14px">(Tên có đuôi 2/b vì trong đề tổng hợp các ràng buộc gốc đã được tạo ở câu 2.1 – 2.4.)</p>
+  <div class="trap">
+    <p><b>CHECK cho NULL đi qua.</b> CHECK chỉ chặn khi điều kiện là FALSE; <code>NULL BETWEEN 10000 AND 200000</code> là UNKNOWN nên vẫn được thêm. Muốn cấm NULL thì thêm <code>NOT NULL</code>.
+    Tương tự, UNIQUE trong SQL Server chỉ cho phép <b>một</b> dòng NULL.</p>
+  </div>
+
+  <h3>Thử ngay: INSERT vi phạm ràng buộc nào?</h3>
+  <div class="sim" data-sim="constraint"></div>
+
+  <h3>Bật / tắt / xóa ràng buộc</h3>
+<pre class="code"><code class="sql">-- Thêm ràng buộc nhưng KHÔNG kiểm tra dữ liệu đang có (dữ liệu cũ vi phạm vẫn giữ)
+ALTER TABLE NHANVIEN WITH NOCHECK ADD CONSTRAINT CK_NV_LuongToiThieu CHECK (Luong &gt;= 7000000);
+-- Tạm tắt rồi bật lại (ví dụ khi nhập dữ liệu cũ)
+ALTER TABLE NHANVIEN NOCHECK CONSTRAINT CK_NV_LuongToiThieu;
+ALTER TABLE NHANVIEN CHECK CONSTRAINT CK_NV_LuongToiThieu;
+-- Xóa hẳn
+ALTER TABLE NHANVIEN DROP CONSTRAINT CK_NV_LuongToiThieu;</code></pre>
+  <p>Nếu bỏ <code>WITH NOCHECK</code> ở lệnh đầu, SQL Server báo lỗi vì NV04 (6.5 triệu) và NV05 (6 triệu) đang vi phạm – xem câu 6.7 trong đề.</p>
+  <div class="apply"><a href="de-thi.html#q2.1">2.1</a><a href="de-thi.html#q2.2">2.2</a><a href="de-thi.html#q2.3">2.3</a><a href="de-thi.html#q2.4">2.4</a><a href="de-thi.html#q3.2">3.2</a><a href="de-thi.html#q6.7">6.7</a></div>
+</section>
+
+<!-- ============================ 4. DML ============================ -->
+<section class="lesson" id="dml">
+  <h2><span class="no">4</span>DML – thêm, sửa, xóa dữ liệu</h2>
+  <p class="sum">Ba lệnh <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code> và cách “chạy thử không sợ hỏng” bằng transaction (giao dịch).</p>
+
+  <h3>INSERT</h3>
+<pre class="code"><code class="sql">-- ① Đủ mọi cột, đúng thứ tự cột lúc tạo bảng
+INSERT INTO MON VALUES ('NS01', N'Nước suối', N'Khác', 10000);
+
+-- ② Chỉ một số cột: cột còn lại nhận DEFAULT (nếu có) hoặc NULL
+INSERT INTO KHACHHANG (MaKH, HoTen, SoDT, NgayDK) VALUES ('KH08', N'Lý Thu Hà', '0977000111', '20251120');
+
+-- ③ Nhiều dòng trong 1 lệnh
+INSERT INTO MON (MaMon, TenMon, LoaiMon, DonGia) VALUES
+    ('NS02', N'Nước cam',   N'Khác', 30000),
+    ('NS03', N'Nước chanh', N'Khác', 25000);
+
+SELECT * FROM KHACHHANG WHERE MaKH = 'KH08';   -- LoaiKH = N'Thường', DiemTL = 0 nhờ DEFAULT</code></pre>
+<pre class="code"><code class="sql">SET DATEFORMAT DMY;     -- từ đây chuỗi ngày được hiểu là ngày/tháng/năm
+INSERT INTO HOADON (SoHD, NgayHD, MaKH, MaNV, PTTT)
+VALUES ('HD020', '25/12/2025', 'KH01', 'NV02', N'Tiền mặt');
+SELECT SoHD, NgayHD, TongTien, TrangThai FROM HOADON WHERE SoHD = 'HD020';</code></pre>
+  <div class="trap">
+    <p>Ngày viết <code>'25/12/2025'</code> mà quên <code>SET DATEFORMAT DMY</code> sẽ lỗi “out-of-range” (server mặc định hiểu tháng/ngày/năm). Cách an toàn nhất: <code>'20251225'</code>.
+    Quên chữ <code>N</code> trước chuỗi tiếng Việt → dấu bị thành <code>?</code>. Thêm dữ liệu theo thứ tự <b>bảng cha trước, bảng con sau</b>.</p>
+    <p>Ở lệnh ②, nếu bỏ cột SoDT thì SoDT = NULL và lệnh <b>bị lỗi UNIQUE</b> (Msg 2627, giá trị trùng là <code>&lt;NULL&gt;</code>): KH07 đã có SoDT NULL, mà UNIQUE của SQL Server chỉ cho đúng 1 dòng NULL.</p>
+  </div>
+
+  <h3>Chép dữ liệu: SELECT INTO và INSERT … SELECT</h3>
+<pre class="code"><code class="sql">SELECT * INTO MON_TRA FROM MON WHERE LoaiMon = N'Trà';              -- tạo bảng MỚI rồi chép
+INSERT INTO MON_TRA SELECT * FROM MON WHERE LoaiMon = N'Sinh tố';   -- bảng ĐÃ có, chép thêm
+SELECT * FROM MON_TRA;</code></pre>
+
+  <h3>UPDATE</h3>
+<pre class="code"><code class="sql">-- Đơn giản: tăng 10% giá các món Trà
+UPDATE MON SET DonGia = DonGia * 1.1 WHERE LoaiMon = N'Trà';
+
+-- Dùng CASE: xếp loại khách
+UPDATE KHACHHANG
+SET LoaiKH = CASE WHEN DiemTL &gt;= 30 THEN N'VIP'
+                  WHEN DiemTL &gt;= 15 THEN N'Thân thiết'
+                  ELSE N'Thường' END;
+
+-- Truy vấn con tương quan: mỗi khách lấy tổng tiền của CHÍNH khách đó
+UPDATE KHACHHANG
+SET DiemTL = CAST(FLOOR(ISNULL((SELECT SUM(h.TongTien) FROM HOADON h
+                                WHERE h.MaKH = KHACHHANG.MaKH
+                                  AND h.TrangThai = N'Đã thanh toán'), 0) / 10000) AS int);
+
+-- UPDATE ... FROM ... JOIN: cộng 1 điểm cho khách có hóa đơn ngày 24/12/2024
+UPDATE k
+SET k.DiemTL = k.DiemTL + 1
+FROM KHACHHANG k JOIN HOADON h ON h.MaKH = k.MaKH
+WHERE h.NgayHD = '20241224';</code></pre>
+
+  <h3>DELETE, TRUNCATE</h3>
+<pre class="code"><code class="sql">DELETE FROM MON WHERE MaMon NOT IN (SELECT MaMon FROM CTHD);   -- xóa món chưa bán (BN02)
+DELETE FROM HOADON WHERE SoHD = 'HD016';   -- 2 dòng CTHD của HD016 tự xóa theo (ON DELETE CASCADE)
+TRUNCATE TABLE NHATKY;                     -- xóa sạch bảng, nhanh, không có WHERE</code></pre>
+  <div class="trap"><p><code>UPDATE</code> / <code>DELETE</code> mà quên <code>WHERE</code> là sửa / xóa <b>cả bảng</b>. Trước khi chạy, đổi tạm thành <code>SELECT * FROM … WHERE …</code> để xem đúng dòng cần sửa chưa.</p></div>
+
+  <h3>Transaction – chạy thử rồi hủy</h3>
+<pre class="code"><code class="sql">BEGIN TRAN;
+    DELETE FROM CTHD WHERE SoHD = 'HD013';
+    SELECT SoHD, TongTien FROM HOADON WHERE SoHD = 'HD013';   -- 0 (trigger tự tính lại)
+ROLLBACK;                                                     -- hủy mọi thay đổi từ BEGIN TRAN
+SELECT SoHD, TongTien FROM HOADON WHERE SoHD = 'HD013';       -- lại là 29,000</code></pre>
+  <p><code>COMMIT</code> thì xác nhận thay đổi, <code>ROLLBACK</code> thì quay lại như trước <code>BEGIN TRAN</code>. Trigger cũng dùng ROLLBACK để hủy thao tác sai (phần 13).</p>
+  <div class="apply"><a href="de-thi.html#q3.1">3.1</a><a href="de-thi.html#q3.3">3.3</a><a href="de-thi.html#q3.4">3.4</a><a href="de-thi.html#q3.5">3.5</a><a href="de-thi.html#q5.1">5.1</a><a href="de-thi.html#q5.2">5.2</a><a href="de-thi.html#q5.3">5.3</a><a href="de-thi.html#q5.4">5.4</a><a href="de-thi.html#q5.5">5.5</a><a href="de-thi.html#q5.6">5.6</a></div>
+</section>
+
+<!-- ============================ 5. SELECT ============================ -->
+<section class="lesson" id="select">
+  <h2><span class="no">5</span>SELECT cơ bản</h2>
+  <p class="sum">Bạn <b>viết</b> SELECT trước FROM, nhưng SQL Server <b>chạy</b> FROM trước. Hiểu thứ tự này là hiểu vì sao có lỗi “Invalid column name” khi dùng bí danh.</p>
+<pre class="code syntax"><code>SELECT   <i>[DISTINCT] [TOP n [WITH TIES]] cột, biểu thức AS bí_danh</i>   ⑤
+FROM     <i>bảng [JOIN bảng ON điều_kiện_kết]</i>                          ①
+WHERE    <i>điều kiện trên từng dòng</i>                                    ②
+GROUP BY <i>cột gom nhóm</i>                                                ③
+HAVING   <i>điều kiện trên nhóm</i>                                         ④
+ORDER BY <i>cột [ASC | DESC]</i>                                            ⑥</code></pre>
+  <div class="sim" data-sim="pipeline"></div>
+
+  <h3>WHERE – lọc dòng</h3>
+  <p>Toán tử: <code>=  &lt;&gt;  &gt;  &gt;=  &lt;  &lt;=</code>, <code>BETWEEN a AND b</code> (lấy cả 2 đầu), <code>IN (...)</code>, <code>LIKE</code>, <code>IS NULL</code>, kết hợp bằng <code>AND</code> / <code>OR</code> / <code>NOT</code>.
+    Ký tự đại diện của LIKE: <code>%</code> = chuỗi bất kỳ, <code>_</code> = đúng 1 ký tự, <code>[a-c]</code> = 1 ký tự trong khoảng, <code>[^a]</code> = không phải a.</p>
+  <div class="sim" data-sim="where"></div>
+
+  <h3>Bí danh, cột tính toán, DISTINCT, ORDER BY</h3>
+<pre class="code"><code class="sql">SELECT MaMon, TenMon, DonGia AS GiaCu, DonGia * 1.1 AS GiaMoi
+FROM MON
+WHERE LoaiMon = N'Cà phê'
+ORDER BY DonGia DESC, TenMon ASC;     -- giá giảm dần, cùng giá thì theo tên tăng dần
+
+SELECT DISTINCT LoaiMon FROM MON;     -- mỗi loại chỉ hiện 1 lần</code></pre>
+
+  <h3>TOP và WITH TIES</h3>
+  <div class="sim" data-sim="top"></div>
+  <div class="trap"><p><code>WHERE GiaMoi &gt; 30000</code> báo lỗi vì bí danh chưa tồn tại lúc WHERE chạy – phải viết lại biểu thức <code>DonGia * 1.1 &gt; 30000</code>. Riêng <code>ORDER BY</code> thì dùng bí danh được.</p></div>
+  <div class="apply"><a href="de-thi.html#q4.1">4.1</a><a href="de-thi.html#q4.2">4.2</a><a href="de-thi.html#q4.3">4.3</a><a href="de-thi.html#q4.4">4.4</a><a href="de-thi.html#q4.8">4.8</a></div>
+</section>
+
+<!-- ============================ 6. HÀM ============================ -->
+<section class="lesson" id="ham">
+  <h2><span class="no">6</span>Hàm và biểu thức</h2>
+  <p class="sum">Đề hay hỏi “trong năm 2024”, “quý 2”, “tuổi”, “họ / tên”, “làm tròn”, “hiển thị ‘Vãng lai’ nếu trống”. Mỗi cụm đó là một hàm.</p>
+
+  <h3>Hàm ngày tháng</h3>
+  <div class="sim" data-sim="datefn"></div>
+<pre class="code"><code class="sql">SELECT MaNV, HoTen,
+       YEAR(GETDATE()) - YEAR(NgaySinh)    AS Tuoi,
+       DATEDIFF(DAY, NgayVL, GETDATE())    AS SoNgayLamViec,
+       CONVERT(varchar(10), NgayVL, 103)   AS NgayVaoLam        -- dd/mm/yyyy
+FROM NHANVIEN
+WHERE MONTH(NgaySinh) BETWEEN 7 AND 12;   -- sinh vào nửa cuối năm</code></pre>
+
+  <h3>Hàm chuỗi</h3>
+  <div class="sim" data-sim="strfn"></div>
+
+  <h3>Xử lý NULL: ISNULL và COALESCE</h3>
+<pre class="code"><code class="sql">SELECT SoHD,
+       ISNULL(MaKH, N'Vãng lai')    AS Cach1_SAI,    -- 'Vãng' : bị cắt theo kiểu char(5) của MaKH
+       COALESCE(MaKH, N'Vãng lai')  AS Cach2_DUNG    -- 'Vãng lai'
+FROM HOADON
+WHERE MaKH IS NULL;</code></pre>
+  <div class="trap"><p><code>ISNULL(a, b)</code> trả về theo <b>kiểu của a</b>: MaKH là <code>char(5)</code> nên chữ “Vãng lai” bị cắt còn 5 ký tự; char lại không phải Unicode nên chữ có dấu còn có thể thành <code>?</code> (thử <code>N'Đường'</code> sẽ ra <code>Du?ng</code>). <code>COALESCE(a, b, c…)</code> lấy kiểu “mạnh” nhất trong các tham số nên an toàn hơn. Dùng ISNULL thoải mái cho số: <code>ISNULL(SUM(TongTien), 0)</code>.</p></div>
+
+  <h3>Số: CAST, ROUND, FLOOR, FORMAT</h3>
+<pre class="code"><code class="sql">SELECT ROUND(123456.789, -3)  AS LamTronNghin,   -- 123000.000
+       ROUND(123.456, 1)      AS MotSoLe,        -- 123.500
+       FLOOR(97.9)            AS LamTronXuong,   -- 97
+       CEILING(97.1)          AS LamTronLen,     -- 98
+       CAST(97000.75 AS int)  AS EpKieuInt,      -- 97000 (bỏ phần lẻ)
+       FORMAT(1234567, 'N0')  AS CoDauPhay,      -- 1,234,567
+       10 / 3                 AS ChiaNguyen,     -- 3   (int / int = int!)
+       10 / 3.0               AS ChiaThuc;       -- 3.333333</code></pre>
+  <div class="trap"><p><code>AVG</code> trên cột <code>int</code> cũng ra số nguyên: <code>AVG(SoLuong)</code> của 1, 2 là 1 chứ không phải 1.5. Muốn có phần lẻ: <code>AVG(SoLuong * 1.0)</code> hoặc <code>AVG(CAST(SoLuong AS float))</code>.</p></div>
+
+  <h3>CASE WHEN – “nếu… thì…”</h3>
+  <div class="sim" data-sim="casefn"></div>
+<pre class="code"><code class="sql">SELECT SoHD, TongTien,
+       CASE TrangThai WHEN N'Đã thanh toán' THEN N'Xong' ELSE N'Còn nợ' END AS TT,   -- CASE đơn giản
+       CASE WHEN TongTien &gt;= 150000 THEN N'Lớn'
+            WHEN TongTien &gt;= 80000  THEN N'Vừa'
+            ELSE N'Nhỏ' END                                          AS QuyMo,         -- CASE tìm kiếm
+       IIF(PTTT = N'Tiền mặt', N'TM', N'CK')                         AS PT            -- IIF = CASE 2 nhánh
+FROM HOADON;</code></pre>
+  <div class="apply"><a href="de-thi.html#q4.5">4.5</a><a href="de-thi.html#q4.6">4.6</a><a href="de-thi.html#q4.7">4.7</a><a href="de-thi.html#q4.9">4.9</a><a href="de-thi.html#q3.4">3.4</a><a href="de-thi.html#q3.5">3.5</a></div>
+</section>
+
+<!-- ============================ 7. JOIN ============================ -->
+<section class="lesson" id="join">
+  <h2><span class="no">7</span>JOIN – kết nhiều bảng</h2>
+  <p class="sum">Thông tin nằm rải ở nhiều bảng (tên khách ở KHACHHANG, ngày ở HOADON, tên món ở MON) thì phải JOIN. Chọn đúng loại JOIN quyết định dòng nào được giữ.</p>
+  <div class="sim" data-sim="join"></div>
+
+  <h3>Kết 4–5 bảng</h3>
+<pre class="code"><code class="sql">SELECT h.SoHD, h.NgayHD, k.HoTen AS KhachHang, nv.HoTen AS NhanVien, m.TenMon, c.SoLuong
+FROM HOADON h
+JOIN CTHD c          ON c.SoHD  = h.SoHD
+JOIN MON m           ON m.MaMon = c.MaMon
+JOIN NHANVIEN nv     ON nv.MaNV = h.MaNV
+LEFT JOIN KHACHHANG k ON k.MaKH = h.MaKH        -- LEFT để giữ hóa đơn khách vãng lai
+WHERE YEAR(h.NgayHD) = 2024
+ORDER BY h.SoHD;
+
+-- Cách viết cũ (vẫn được chấm): liệt kê bảng bằng dấu phẩy, điều kiện kết đặt ở WHERE
+SELECT h.SoHD, k.HoTen
+FROM HOADON h, KHACHHANG k
+WHERE h.MaKH = k.MaKH AND YEAR(h.NgayHD) = 2025;</code></pre>
+  <p>Mỗi bảng thêm vào cần đúng 1 điều kiện kết (n bảng → n−1 điều kiện). Cột trùng tên ở nhiều bảng (MaKH, SoHD…) phải ghi kèm bí danh bảng, nếu không sẽ lỗi <i>Ambiguous column name</i>.</p>
+
+  <h3>Self join – bảng kết với chính nó</h3>
+  <div class="sim" data-sim="selfjoin"></div>
+
+  <div class="trap">
+    <p><b>Điều kiện của bảng bên phải đặt ở WHERE biến LEFT JOIN thành INNER JOIN.</b> Muốn liệt kê <i>mọi</i> khách kèm số hóa đơn năm 2025:</p>
+<pre class="code"><code class="sql">-- SAI: chỉ ra 4 khách – những khách không có hóa đơn 2025 bị WHERE loại (h.NgayHD là NULL)
+SELECT k.MaKH, COUNT(h.SoHD) AS SoHD2025
+FROM KHACHHANG k LEFT JOIN HOADON h ON h.MaKH = k.MaKH
+WHERE YEAR(h.NgayHD) = 2025
+GROUP BY k.MaKH;
+
+-- ĐÚNG: ra đủ 7 khách – điều kiện của bảng bên phải đưa vào ON
+SELECT k.MaKH, COUNT(h.SoHD) AS SoHD2025
+FROM KHACHHANG k LEFT JOIN HOADON h ON h.MaKH = k.MaKH AND YEAR(h.NgayHD) = 2025
+GROUP BY k.MaKH;</code></pre>
+  </div>
+  <div class="apply"><a href="de-thi.html#q4.10">4.10</a><a href="de-thi.html#q4.11">4.11</a><a href="de-thi.html#q4.12">4.12</a><a href="de-thi.html#q4.13">4.13</a><a href="de-thi.html#q4.14">4.14</a><a href="de-thi.html#q4.15">4.15</a><a href="de-thi.html#q4.16">4.16</a></div>
+</section>
+
+<!-- ============================ 8. TRUY VẤN LỒNG ============================ -->
+<section class="lesson" id="long">
+  <h2><span class="no">8</span>Truy vấn lồng (subquery)</h2>
+  <p class="sum">Một câu SELECT nằm trong câu khác. Dùng khi cần so sánh với một giá trị tính ra (“lớn hơn trung bình”), một tập (“chưa từng mua”), hoặc từng dòng một (“của chính khách đó”).</p>
+<pre class="code"><code class="sql">-- ① Vô hướng (scalar): truy vấn con trả về đúng 1 giá trị
+SELECT SoHD, TongTien FROM HOADON
+WHERE TongTien &gt; (SELECT AVG(TongTien) FROM HOADON);
+
+-- ② Nhiều giá trị: IN / NOT IN
+SELECT MaMon, TenMon FROM MON
+WHERE MaMon IN (SELECT c.MaMon FROM CTHD c JOIN HOADON h ON h.SoHD = c.SoHD WHERE h.MaKH = 'KH05');
+
+-- ③ EXISTS + tương quan (correlated): truy vấn con dùng cột k.MaKH của truy vấn ngoài
+SELECT k.MaKH, k.HoTen FROM KHACHHANG k
+WHERE EXISTS (SELECT 1 FROM HOADON h WHERE h.MaKH = k.MaKH AND h.PTTT = N'Chuyển khoản');
+
+-- ④ Bảng dẫn xuất (derived table) trong FROM – bắt buộc đặt bí danh
+SELECT t.MaNV, t.SoHD
+FROM (SELECT MaNV, COUNT(*) AS SoHD FROM HOADON GROUP BY MaNV) AS t
+WHERE t.SoHD &gt;= 3;
+
+-- ⑤ Truy vấn con trong SELECT
+SELECT m.MaMon, m.TenMon,
+       (SELECT ISNULL(SUM(c.SoLuong), 0) FROM CTHD c WHERE c.MaMon = m.MaMon) AS DaBan
+FROM MON m;</code></pre>
+
+  <h3>NOT IN gặp NULL – bẫy kinh điển</h3>
+  <div class="sim" data-sim="nullin"></div>
+
+  <h3>ALL và ANY</h3>
+  <div class="tbl-scroll"><table class="ref">
+    <tr><th>Viết</th><th>Nghĩa</th><th>Tương đương</th></tr>
+    <tr><td><code>x &gt; ALL (tập)</code></td><td>lớn hơn mọi phần tử</td><td><code>x &gt; MAX(tập)</code></td></tr>
+    <tr><td><code>x &gt; ANY (tập)</code></td><td>lớn hơn ít nhất 1 phần tử</td><td><code>x &gt; MIN(tập)</code></td></tr>
+    <tr><td><code>x = ANY (tập)</code></td><td>bằng 1 phần tử nào đó</td><td><code>x IN (tập)</code></td></tr>
+    <tr><td><code>x &lt;&gt; ALL (tập)</code></td><td>khác mọi phần tử</td><td><code>x NOT IN (tập)</code></td></tr>
+  </table></div>
+<pre class="code"><code class="sql">SELECT MaMon, TenMon, DonGia FROM MON
+WHERE DonGia &gt; ALL (SELECT DonGia FROM MON WHERE LoaiMon = N'Trà');   -- CF04, SN01 (45,000)</code></pre>
+  <div class="trap"><p><code>&gt; ALL</code> với tập <b>rỗng</b> luôn TRUE (mọi dòng đều qua); tập có NULL thì <code>&gt; ALL</code> thành UNKNOWN. Dấu <code>=</code> trước truy vấn con trả về nhiều dòng sẽ lỗi <i>Subquery returned more than 1 value</i> – đổi sang <code>IN</code>.</p></div>
+  <div class="apply"><a href="de-thi.html#q4.14">4.14</a><a href="de-thi.html#q4.17">4.17</a><a href="de-thi.html#q4.21">4.21</a><a href="de-thi.html#q4.22">4.22</a><a href="de-thi.html#q4.23">4.23</a></div>
+</section>
+
+<!-- ============================ 9. TẬP HỢP ============================ -->
+<section class="lesson" id="taphop">
+  <h2><span class="no">9</span>Phép toán tập hợp</h2>
+  <p class="sum">Đề có chữ “<b>cả</b> … <b>và</b> …” → INTERSECT; “… <b>nhưng không</b> …” → EXCEPT; “hoặc / gộp danh sách” → UNION.</p>
+  <div class="sim" data-sim="setops"></div>
+<pre class="code"><code class="sql">-- UNION: hai vế cùng số cột, kiểu tương thích; tên cột lấy theo vế đầu
+SELECT MaNV AS Ma, HoTen, N'Nhân viên' AS VaiTro FROM NHANVIEN  WHERE HoTen LIKE N'Nguyễn%'
+UNION
+SELECT MaKH,       HoTen, N'Khách hàng'          FROM KHACHHANG WHERE HoTen LIKE N'Nguyễn%'
+ORDER BY HoTen;                                   -- ORDER BY chỉ đặt 1 lần ở cuối
+
+-- Không dùng INTERSECT / EXCEPT vẫn làm được:
+SELECT DISTINCT MaKH FROM HOADON                  -- "cả 2024 và 2025" bằng IN
+WHERE YEAR(NgayHD) = 2024
+  AND MaKH IN (SELECT MaKH FROM HOADON WHERE YEAR(NgayHD) = 2025);
+
+SELECT DISTINCT h1.MaKH FROM HOADON h1            -- "2024 nhưng không 2025" bằng NOT EXISTS
+WHERE YEAR(h1.NgayHD) = 2024 AND h1.MaKH IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM HOADON h2 WHERE h2.MaKH = h1.MaKH AND YEAR(h2.NgayHD) = 2025);</code></pre>
+  <div class="tip"><p>Đề 2024-2025 câu 3.2: “dịch vụ được thanh toán trong <b>cả hai</b> tháng 11 <b>và</b> tháng 12” – đúng dạng INTERSECT (lấy dịch vụ tháng 11 INTERSECT dịch vụ tháng 12).</p></div>
+  <div class="apply"><a href="de-thi.html#q4.18">4.18</a><a href="de-thi.html#q4.19">4.19</a><a href="de-thi.html#q4.20">4.20</a><a href="de-thi.html#q4.15">4.15</a></div>
+</section>
+
+<!-- ============================ 10. GOM NHÓM ============================ -->
+<section class="lesson" id="gomnhom">
+  <h2><span class="no">10</span>GROUP BY, HAVING và hàm gộp</h2>
+  <p class="sum">“<b>Với mỗi</b> …, cho biết số lượng / tổng / trung bình …” → GROUP BY. Kết quả có <b>1 dòng cho mỗi nhóm</b>.</p>
+  <div class="note"><p>Quy tắc vàng: cột nào xuất hiện trong SELECT mà <b>không</b> nằm trong hàm gộp (COUNT, SUM, AVG, MAX, MIN) thì <b>phải</b> có trong GROUP BY. Vi phạm → lỗi <i>is invalid in the select list because it is not contained in either an aggregate function or the GROUP BY clause</i>.</p></div>
+  <div class="sim" data-sim="groupby"></div>
+  <div class="tbl-scroll"><table class="ref">
+    <tr><th></th><th>WHERE</th><th>HAVING</th></tr>
+    <tr><td>Lọc</td><td>từng <b>dòng</b>, trước khi gom nhóm</td><td>từng <b>nhóm</b>, sau khi gom nhóm</td></tr>
+    <tr><td>Dùng hàm gộp?</td><td>Không</td><td>Có: <code>HAVING COUNT(*) &gt;= 3</code></td></tr>
+    <tr><td>Ví dụ</td><td><code>WHERE YEAR(NgayHD) = 2024</code></td><td><code>HAVING SUM(TongTien) &gt; 100000</code></td></tr>
+  </table></div>
+<pre class="code"><code class="sql">-- Doanh thu (đã thanh toán) theo tháng; gom nhóm theo biểu thức
+SELECT YEAR(NgayHD) AS Nam, MONTH(NgayHD) AS Thang,
+       COUNT(*) AS SoHD, SUM(TongTien) AS DoanhThu
+FROM HOADON
+WHERE TrangThai = N'Đã thanh toán'
+GROUP BY YEAR(NgayHD), MONTH(NgayHD)
+HAVING SUM(TongTien) &gt; 100000
+ORDER BY Nam, Thang;</code></pre>
+
+  <div class="trap">
+    <p><b>Bẫy 1 – LEFT JOIN rồi COUNT(*).</b> Nhân viên chưa lập hóa đơn vẫn có 1 dòng (phần HOADON là NULL) nên <code>COUNT(*)</code> = 1. Phải đếm cột của bảng bên phải: <code>COUNT(h.SoHD)</code> = 0.</p>
+<pre class="code"><code class="sql">SELECT nv.MaNV, COUNT(*) AS Dem_SAI, COUNT(h.SoHD) AS Dem_DUNG
+FROM NHANVIEN nv LEFT JOIN HOADON h ON h.MaNV = nv.MaNV
+GROUP BY nv.MaNV;           -- NV01, NV06: Dem_SAI = 1, Dem_DUNG = 0</code></pre>
+    <p><b>Bẫy 2 – JOIN rồi SUM bị cộng trùng.</b> JOIN HOADON với CTHD làm mỗi hóa đơn lặp lại theo số món, nên <code>SUM(h.TongTien)</code> bị cộng nhiều lần.</p>
+<pre class="code"><code class="sql">SELECT h.MaKH, SUM(h.TongTien) AS TongChi_SAI, COUNT(*) AS SoDong
+FROM HOADON h JOIN CTHD c ON c.SoHD = h.SoHD
+WHERE h.MaKH = 'KH01'
+GROUP BY h.MaKH;            -- 920,000 từ 8 dòng: cộng trùng
+
+SELECT MaKH, SUM(TongTien) AS TongChi_DUNG
+FROM HOADON WHERE MaKH = 'KH01'
+GROUP BY MaKH;              -- 390,000: đúng (tính trên HOADON, hoặc SUM(c.ThanhTien))</code></pre>
+  </div>
+  <div class="apply"><a href="de-thi.html#q4.13">4.13</a><a href="de-thi.html#q4.24">4.24</a><a href="de-thi.html#q4.25">4.25</a><a href="de-thi.html#q4.26">4.26</a><a href="de-thi.html#q4.27">4.27</a></div>
+</section>
+
+<!-- ============================ 11. NHIỀU NHẤT ============================ -->
+<section class="lesson" id="nhieunhat">
+  <h2><span class="no">11</span>Dạng “nhiều nhất / cao nhất”</h2>
+  <p class="sum">SQL Server không cho viết <code>MAX(COUNT(*))</code>. Có 3 mẫu thay thế – học thuộc 1 mẫu, biết thêm 2 mẫu kia để đọc hiểu.</p>
+  <p>Bài toán: <i>nhân viên lập nhiều hóa đơn nhất năm 2024</i> (đáp án NV02 – 4 hóa đơn).</p>
+<pre class="code"><code class="sql">-- Mẫu 1: HAVING ... &gt;= ALL  (đúng cả khi nhiều người hòa nhau)
+SELECT MaNV, COUNT(*) AS SoHD
+FROM HOADON
+WHERE YEAR(NgayHD) = 2024
+GROUP BY MaNV
+HAVING COUNT(*) &gt;= ALL (SELECT COUNT(*) FROM HOADON
+                        WHERE YEAR(NgayHD) = 2024 GROUP BY MaNV);
+
+-- Mẫu 2: TOP 1 WITH TIES  (ngắn nhất)
+SELECT TOP 1 WITH TIES MaNV, COUNT(*) AS SoHD
+FROM HOADON
+WHERE YEAR(NgayHD) = 2024
+GROUP BY MaNV
+ORDER BY COUNT(*) DESC;
+
+-- Mẫu 3: = MAX của bảng dẫn xuất
+SELECT MaNV, COUNT(*) AS SoHD
+FROM HOADON
+WHERE YEAR(NgayHD) = 2024
+GROUP BY MaNV
+HAVING COUNT(*) = (SELECT MAX(SL) FROM (SELECT COUNT(*) AS SL FROM HOADON
+                                        WHERE YEAR(NgayHD) = 2024 GROUP BY MaNV) AS t);</code></pre>
+  <div class="trap"><p>Truy vấn con của Mẫu 1 phải có <b>cùng điều kiện WHERE</b> (năm 2024) với truy vấn ngoài, nếu không là so với số liệu của mọi năm. <code>TOP 1</code> thiếu <code>WITH TIES</code> sẽ bỏ sót người đồng hạng.</p></div>
+
+  <h3>“Trong mỗi nhóm, … nhất” – truy vấn con tương quan</h3>
+<pre class="code"><code class="sql">-- Món đắt nhất của TỪNG loại món
+SELECT m.LoaiMon, m.MaMon, m.TenMon, m.DonGia
+FROM MON m
+WHERE m.DonGia = (SELECT MAX(m2.DonGia) FROM MON m2 WHERE m2.LoaiMon = m.LoaiMon)
+ORDER BY m.LoaiMon;</code></pre>
+
+  <h3>“Trong các X có … nhiều nhất, tìm X có …” – lồng 2 tầng</h3>
+<pre class="code"><code class="sql">SELECT k.MaKH, k.HoTen, SUM(h.TongTien) AS DaTra2024
+FROM KHACHHANG k JOIN HOADON h ON h.MaKH = k.MaKH
+WHERE k.MaKH IN (SELECT TOP 1 WITH TIES MaKH          -- (1) tập khách mua nhiều lần nhất
+                 FROM HOADON WHERE MaKH IS NOT NULL
+                 GROUP BY MaKH ORDER BY COUNT(*) DESC)
+  AND YEAR(h.NgayHD) = 2024 AND h.TrangThai = N'Đã thanh toán'
+GROUP BY k.MaKH, k.HoTen
+HAVING SUM(h.TongTien) &gt; 300000;                    -- (2) điều kiện trên tập đó</code></pre>
+  <div class="tip"><p>Đề 2024-2025 câu 3.5 đúng dạng này: “Trong các cư dân có số lần ký hợp đồng nhiều nhất, tìm cư dân có tổng số tiền đã thanh toán trong năm 2024 nhiều hơn 15,000,000”. Tách làm 2 bước như trên là không sai được.</p></div>
+  <div class="apply"><a href="de-thi.html#q4.28">4.28</a><a href="de-thi.html#q4.29">4.29</a><a href="de-thi.html#q4.30">4.30</a><a href="de-thi.html#q4.31">4.31</a><a href="de-thi.html#q4.32">4.32</a></div>
+</section>
+
+<!-- ============================ 12. PHÉP CHIA ============================ -->
+<section class="lesson" id="phepchia">
+  <h2><span class="no">12</span>Phép chia – dạng “tất cả”</h2>
+  <p class="sum">“Khách đã gọi <b>tất cả</b> các món Trà”, “phiếu đã dùng <b>tất cả</b> dịch vụ giá ≤ 150,000” (đề 2024-2025 câu 3.3). Đây là phép chia trong đại số quan hệ.</p>
+  <div class="sim" data-sim="division"></div>
+<pre class="code"><code class="sql">-- Cách 1: NOT EXISTS lồng NOT EXISTS – "không có món Trà nào mà khách chưa gọi"
+SELECT k.MaKH, k.HoTen FROM KHACHHANG k
+WHERE NOT EXISTS (SELECT 1 FROM MON m
+                  WHERE m.LoaiMon = N'Trà'
+                    AND NOT EXISTS (SELECT 1 FROM HOADON h JOIN CTHD c ON c.SoHD = h.SoHD
+                                    WHERE h.MaKH = k.MaKH AND c.MaMon = m.MaMon));
+
+-- Cách 2: EXCEPT – "tập món Trà trừ tập món khách đã gọi = rỗng"
+SELECT k.MaKH, k.HoTen FROM KHACHHANG k
+WHERE NOT EXISTS (SELECT MaMon FROM MON WHERE LoaiMon = N'Trà'
+                  EXCEPT
+                  SELECT c.MaMon FROM HOADON h JOIN CTHD c ON c.SoHD = h.SoHD
+                  WHERE h.MaKH = k.MaKH);
+
+-- Cách 3: đếm – "số món Trà khác nhau khách đã gọi = tổng số món Trà"
+SELECT k.MaKH, k.HoTen
+FROM KHACHHANG k
+JOIN HOADON h ON h.MaKH = k.MaKH
+JOIN CTHD c   ON c.SoHD = h.SoHD
+JOIN MON m    ON m.MaMon = c.MaMon
+WHERE m.LoaiMon = N'Trà'
+GROUP BY k.MaKH, k.HoTen
+HAVING COUNT(DISTINCT c.MaMon) = (SELECT COUNT(*) FROM MON WHERE LoaiMon = N'Trà');</code></pre>
+  <p>Cả 3 cách đều ra KH01, KH03.</p>
+  <div class="trap"><p>Cách 3 phải lọc <code>WHERE m.LoaiMon = N'Trà'</code> ở truy vấn ngoài và đếm <code>COUNT(DISTINCT …)</code>; thiếu một trong hai là đếm lẫn món khác hoặc đếm trùng khi khách gọi 1 món nhiều lần. Cách 1 là cách “chuẩn” nhất khi thi.</p></div>
+  <div class="apply"><a href="de-thi.html#q4.33">4.33</a><a href="de-thi.html#q4.34">4.34</a><a href="de-thi.html#q4.35">4.35</a></div>
+</section>
+
+<!-- ============================ 13. TRIGGER ============================ -->
+<section class="lesson" id="trigger">
+  <h2><span class="no">13</span>Trigger</h2>
+  <p class="sum">Trigger (bộ kích hoạt) là đoạn lệnh tự chạy khi có INSERT / UPDATE / DELETE trên một bảng. Dùng cho ràng buộc mà CHECK không làm được – câu 2.3 của đề, 1 điểm.</p>
+
+  <h3>Bước 1 – lập bảng tầm ảnh hưởng</h3>
+  <p>Với ràng buộc “NgayHD ≥ NgayDK của khách hàng”, xét từng bảng liên quan: thao tác nào có thể làm ràng buộc bị vi phạm?</p>
+  <table class="mini"><tr><th></th><th>Thêm</th><th>Xóa</th><th>Sửa</th></tr>
+    <tr><td>KHACHHANG</td><td>−</td><td>−</td><td>+ (NgayDK)</td></tr>
+    <tr><td>HOADON</td><td>+</td><td>−</td><td>+ (NgayHD, MaKH)</td></tr></table>
+  <p>Mỗi dấu <b>+</b> cần được trigger bảo vệ → 1 trigger cho HOADON (INSERT, UPDATE) và 1 trigger cho KHACHHANG (UPDATE). Thêm khách mới thì chưa có hóa đơn nên không vi phạm (−).</p>
+
+  <h3>Bước 2 – viết theo khung</h3>
+<pre class="code" data-run="no"><code class="sql">CREATE TRIGGER trg_HOADON_NgayHD
+ON HOADON
+AFTER INSERT, UPDATE                       -- chạy SAU khi lệnh đã ghi xong (vẫn còn hủy được)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF EXISTS (SELECT 1
+               FROM inserted i              -- các dòng MỚI vừa thêm / vừa sửa
+               JOIN KHACHHANG k ON i.MaKH = k.MaKH
+               WHERE i.NgayHD &lt; k.NgayDK)   -- điều kiện VI PHẠM
+    BEGIN
+        ROLLBACK TRANSACTION;               -- hủy thao tác
+        RAISERROR(N'Lỗi: Ngày hóa đơn phải &gt;= ngày đăng ký của khách hàng!', 16, 1);
+        RETURN;
+    END
+END;</code></pre>
+  <div class="tbl-scroll"><table class="ref">
+    <tr><th>Thao tác</th><th>Bảng <code>inserted</code></th><th>Bảng <code>deleted</code></th></tr>
+    <tr><td>INSERT</td><td>các dòng mới</td><td>rỗng</td></tr>
+    <tr><td>DELETE</td><td>rỗng</td><td>các dòng bị xóa</td></tr>
+    <tr><td>UPDATE</td><td>các dòng sau khi sửa</td><td>các dòng trước khi sửa</td></tr>
+  </table></div>
+  <div class="sim" data-sim="trigger"></div>
+  <div class="trap">
+    <p>Trigger SQL Server chạy <b>1 lần cho cả câu lệnh</b>, không phải 1 lần cho mỗi dòng. Viết kiểu <code>SELECT @ngay = NgayHD FROM inserted</code> chỉ lấy được 1 dòng → lệnh chèn nhiều dòng sẽ lọt lỗi. Luôn dùng <code>IF EXISTS (… FROM inserted JOIN …)</code>.</p>
+  </div>
+
+  <h3>4 mẫu trigger hay gặp</h3>
+  <h4>Mẫu A – ràng buộc liên bảng</h4>
+  <p>Chính là ví dụ ở trên (câu 2.7). Kiểm tra dòng mới với dữ liệu ở bảng khác.</p>
+  <h4>Mẫu B – giá trị tính toán, kiểm tra rồi từ chối (đề 2024-2025 câu 2.3)</h4>
+<pre class="code" data-run="no"><code class="sql">CREATE TRIGGER trg_CTHD_KiemTraThanhTien ON CTHD AFTER INSERT, UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF EXISTS (SELECT 1 FROM inserted i JOIN MON m ON i.MaMon = m.MaMon
+               WHERE i.ThanhTien IS NULL OR i.ThanhTien &lt;&gt; i.SoLuong * m.DonGia)
+    BEGIN
+        ROLLBACK TRANSACTION;
+        RAISERROR(N'Lỗi: ThanhTien phải bằng SoLuong * DonGia!', 16, 1);
+        RETURN;
+    END
+END;</code></pre>
+  <h4>Mẫu C – tự cập nhật giá trị tổng</h4>
+<pre class="code" data-run="no"><code class="sql">CREATE TRIGGER trg_CTHD_CapNhatTongTien ON CTHD AFTER INSERT, UPDATE, DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    UPDATE HOADON
+    SET TongTien = ISNULL((SELECT SUM(c.ThanhTien) FROM CTHD c WHERE c.SoHD = HOADON.SoHD), 0)
+    WHERE SoHD IN (SELECT SoHD FROM inserted UNION SELECT SoHD FROM deleted);
+END;</code></pre>
+  <h4>Mẫu D – giới hạn số lượng (đếm bằng GROUP BY … HAVING)</h4>
+<pre class="code"><code class="sql">-- Mỗi nhân viên lập tối đa 5 hóa đơn trong một ngày
+CREATE TRIGGER trg_HOADON_ToiDa5MotNgay ON HOADON AFTER INSERT, UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF EXISTS (SELECT 1
+               FROM HOADON h                       -- đếm trên bảng thật (đã có dòng mới)
+               WHERE h.MaNV IN (SELECT MaNV FROM inserted)
+               GROUP BY h.MaNV, CAST(h.NgayHD AS date)
+               HAVING COUNT(*) &gt; 5)
+    BEGIN
+        ROLLBACK TRANSACTION;
+        RAISERROR(N'Lỗi: Một nhân viên chỉ được lập tối đa 5 hóa đơn mỗi ngày!', 16, 1);
+        RETURN;
+    END
+END;</code></pre>
+
+  <h3>Trigger ghi nhật ký, INSTEAD OF, bật / tắt</h3>
+<pre class="code" data-run="no"><code class="sql">-- Ghi log khi xóa: dòng bị xóa nằm trong bảng deleted
+CREATE TRIGGER trg_HOADON_GhiNhatKyXoa ON HOADON AFTER DELETE
+AS
+    INSERT INTO NHATKY (NoiDung)
+    SELECT N'Đã xóa hóa đơn ' + SoHD + N' (tổng tiền ' + FORMAT(TongTien, 'N0') + N')' FROM deleted;</code></pre>
+  <p><code>INSTEAD OF</code> (thay vì) chạy <b>thay cho</b> lệnh gốc – lệnh gốc không được thực hiện. Hay dùng trên VIEW để INSERT qua view ghi vào bảng thật (câu 6.4).</p>
+<pre class="code"><code class="sql">DISABLE TRIGGER trg_HOADON_NgayHD ON HOADON;   -- tạm tắt
+ENABLE  TRIGGER trg_HOADON_NgayHD ON HOADON;   -- bật lại
+-- DROP TRIGGER trg_HOADON_NgayHD;             -- xóa hẳn</code></pre>
+  <div class="tip"><p>Trong giờ thi, viết trigger xong hãy <b>thử 1 lệnh sai</b> để chắc nó báo lỗi. Ví dụ KH06 đăng ký năm 2025, lệnh dưới phải ra <i>Msg 50000</i>:</p>
+<pre class="code" data-run="no"><code class="sql">INSERT INTO HOADON (SoHD, NgayHD, MaKH, MaNV) VALUES ('HD030', '20220101', 'KH06', 'NV02');</code></pre></div>
+  <div class="apply"><a href="de-thi.html#q2.5">2.5</a><a href="de-thi.html#q2.6">2.6</a><a href="de-thi.html#q2.7">2.7</a><a href="de-thi.html#q2.8">2.8</a><a href="de-thi.html#q6.4">6.4</a></div>
+</section>
+
+<!-- ============================ 14. T-SQL ============================ -->
+<section class="lesson" id="tsql">
+  <h2><span class="no">14</span>T-SQL: biến, IF, WHILE, TRY/CATCH, View, Procedure, Function</h2>
+  <p class="sum">T-SQL (Transact-SQL) là phần “lập trình” của SQL Server. Ít khi chiếm điểm trong đề thực hành nhưng cần để đọc hiểu trigger và làm bài lab.</p>
+
+  <h3>Biến, IF … ELSE, PRINT</h3>
+<pre class="code"><code class="sql">DECLARE @Nam int = 2024, @DoanhThu money;
+SELECT @DoanhThu = SUM(TongTien)                -- gán từ truy vấn (SET @x = ... cũng được)
+FROM HOADON
+WHERE YEAR(NgayHD) = @Nam AND TrangThai = N'Đã thanh toán';
+
+IF @DoanhThu &gt;= 1000000
+    PRINT N'Năm ' + CAST(@Nam AS varchar(4)) + N' đạt chỉ tiêu: ' + FORMAT(@DoanhThu, 'N0');
+ELSE
+    PRINT N'Năm ' + CAST(@Nam AS varchar(4)) + N' chưa đạt, mới được ' + FORMAT(@DoanhThu, 'N0');</code></pre>
+
+  <h3>WHILE</h3>
+<pre class="code"><code class="sql">DECLARE @Quy int = 1, @DT money;
+WHILE @Quy &lt;= 4
+BEGIN
+    SELECT @DT = ISNULL(SUM(TongTien), 0) FROM HOADON
+    WHERE YEAR(NgayHD) = 2024 AND DATEPART(QUARTER, NgayHD) = @Quy AND TrangThai = N'Đã thanh toán';
+    PRINT N'Quý ' + CAST(@Quy AS varchar(1)) + N': ' + FORMAT(@DT, 'N0');
+    SET @Quy = @Quy + 1;
+END</code></pre>
+
+  <h3>TRY … CATCH, THROW</h3>
+<pre class="code"><code class="sql">BEGIN TRY
+    INSERT INTO MON VALUES ('CF01', N'Trùng mã', N'Cà phê', 20000);   -- trùng khóa chính
+END TRY
+BEGIN CATCH
+    PRINT N'Mã lỗi ' + CAST(ERROR_NUMBER() AS varchar(10)) + N': ' + ERROR_MESSAGE();
+END CATCH;
+
+BEGIN TRY
+    THROW 50001, N'Lỗi tự định nghĩa', 1;     -- tự phát sinh lỗi (mã phải &gt;= 50000)
+END TRY
+BEGIN CATCH
+    SELECT ERROR_NUMBER() AS MaLoi, ERROR_MESSAGE() AS NoiDung;
+END CATCH;</code></pre>
+
+  <h3>VIEW – bảng ảo lưu sẵn câu truy vấn</h3>
+<pre class="code"><code class="sql">CREATE VIEW v_DoanhThuNV AS
+SELECT nv.MaNV, nv.HoTen, COUNT(h.SoHD) AS SoHD, ISNULL(SUM(h.TongTien), 0) AS DoanhThu
+FROM NHANVIEN nv LEFT JOIN HOADON h ON h.MaNV = nv.MaNV
+GROUP BY nv.MaNV, nv.HoTen;
+GO
+SELECT * FROM v_DoanhThuNV ORDER BY DoanhThu DESC;   -- dùng như một bảng</code></pre>
+
+  <h3>PROCEDURE – thủ tục có tham số</h3>
+<pre class="code"><code class="sql">CREATE PROCEDURE sp_HoaDonCuaKhach
+    @MaKH char(5),
+    @SoHD int OUTPUT                 -- tham số trả giá trị ra ngoài
+AS
+BEGIN
+    SELECT SoHD, NgayHD, TongTien FROM HOADON WHERE MaKH = @MaKH;
+    SELECT @SoHD = COUNT(*) FROM HOADON WHERE MaKH = @MaKH;
+END;
+GO
+DECLARE @n int;
+EXEC sp_HoaDonCuaKhach 'KH02', @n OUTPUT;
+PRINT N'Số hóa đơn: ' + CAST(@n AS varchar(10));</code></pre>
+
+  <h3>FUNCTION – hàm vô hướng và hàm trả về bảng</h3>
+<pre class="code"><code class="sql">CREATE FUNCTION fn_TongChi (@MaKH char(5)) RETURNS money
+AS
+BEGIN
+    RETURN (SELECT ISNULL(SUM(TongTien), 0) FROM HOADON WHERE MaKH = @MaKH);
+END;
+GO
+CREATE FUNCTION fn_HoaDonTheoNam (@Nam int) RETURNS TABLE
+AS RETURN (SELECT SoHD, NgayHD, MaKH, TongTien FROM HOADON WHERE YEAR(NgayHD) = @Nam);
+GO
+SELECT MaKH, HoTen, dbo.fn_TongChi(MaKH) AS TongChi FROM KHACHHANG;   -- hàm vô hướng phải ghi dbo.
+SELECT * FROM dbo.fn_HoaDonTheoNam(2025);                             -- hàm bảng dùng như bảng</code></pre>
+  <div class="note"><p>CREATE VIEW / PROCEDURE / FUNCTION / TRIGGER phải là <b>lệnh đầu tiên của batch</b> → đặt <code>GO</code> trước và sau. Sửa thì đổi <code>CREATE</code> thành <code>ALTER</code> (hoặc <code>CREATE OR ALTER</code>).</p></div>
+  <div class="apply"><a href="de-thi.html#q6.1">6.1</a><a href="de-thi.html#q6.2">6.2</a><a href="de-thi.html#q6.3">6.3</a><a href="de-thi.html#q6.4">6.4</a><a href="de-thi.html#q6.5">6.5</a><a href="de-thi.html#q6.6">6.6</a></div>
+</section>
+
+<!-- ============================ 15. CHƯƠNG 6 ============================ -->
+<section class="lesson" id="chuong6">
+  <h2><span class="no">15</span>Chương 6 – Phụ thuộc hàm và dạng chuẩn</h2>
+  <p class="sum">Phần lý thuyết thiết kế CSDL: tính bao đóng, tìm khóa, xét dạng chuẩn. Có máy tính bên dưới để tự kiểm tra bài làm.</p>
+
+  <h3>Phụ thuộc hàm (functional dependency)</h3>
+  <p><code>X → Y</code> nghĩa là: hai dòng bất kỳ giống nhau ở X thì cũng giống nhau ở Y. Ví dụ trong QLCF: <code>MaMon → TenMon, LoaiMon, DonGia</code>; <code>SoHD, MaMon → SoLuong</code>.</p>
+  <div class="tbl-scroll"><table class="ref">
+    <tr><th>Hệ tiên đề Armstrong</th><th>Phát biểu</th></tr>
+    <tr><td>1. Phản xạ</td><td>Y ⊆ X ⇒ X → Y</td></tr>
+    <tr><td>2. Tăng trưởng</td><td>X → Y ⇒ XZ → YZ</td></tr>
+    <tr><td>3. Bắc cầu</td><td>X → Y, Y → Z ⇒ X → Z</td></tr>
+    <tr><th colspan="2">Hệ quả</th></tr>
+    <tr><td>4. Kết hợp</td><td>X → Y, X → Z ⇒ X → YZ</td></tr>
+    <tr><td>5. Phân rã</td><td>X → YZ ⇒ X → Y, X → Z</td></tr>
+    <tr><td>6. Tựa bắc cầu</td><td>X → Y, YZ → W ⇒ XZ → W</td></tr>
+  </table></div>
+
+  <h3>Bao đóng X⁺</h3>
+  <p>X⁺ = mọi thuộc tính suy ra được từ X. Thuật toán: bắt đầu X⁺ = X; lặp lại: gặp phụ thuộc hàm nào có vế trái nằm trọn trong X⁺ thì thêm vế phải vào X⁺; dừng khi không thêm được gì. Nếu X⁺ = Q⁺ (đủ mọi thuộc tính) thì X là <b>siêu khóa</b>.</p>
+
+  <h3>Thuật toán tìm mọi khóa</h3>
+  <ol>
+    <li>Chia thuộc tính thành: <b>N</b> (nguồn – chỉ ở vế trái), <b>T</b> (treo – không xuất hiện trong F), <b>TG</b> (trung gian – ở cả 2 vế), <b>Đ</b> (đích – chỉ ở vế phải). Khóa chắc chắn chứa N ∪ T và không chứa thuộc tính nào của Đ.</li>
+    <li>Tính (N ∪ T)⁺. Nếu bằng Q⁺ thì Q có <b>đúng 1 khóa</b> là N ∪ T.</li>
+    <li>Ngược lại, xét lần lượt các tập con Xi của TG (từ nhỏ tới lớn): nếu (N ∪ T ∪ Xi)⁺ = Q⁺ thì N ∪ T ∪ Xi là khóa, đồng thời loại các tập con lớn hơn có chứa Xi (chúng chỉ là siêu khóa).</li>
+  </ol>
+
+  <h3>Dạng chuẩn</h3>
+  <div class="tbl-scroll"><table class="ref">
+    <tr><th>Dạng chuẩn</th><th>Điều kiện</th><th>Vi phạm điển hình</th></tr>
+    <tr><td>1NF</td><td>Mọi thuộc tính có giá trị nguyên tố (không đa trị, không phức hợp)</td><td>Cột “SoDT” chứa nhiều số</td></tr>
+    <tr><td>2NF</td><td>Đạt 1NF và mọi thuộc tính <b>không khóa</b> phụ thuộc <b>đầy đủ</b> vào khóa</td><td>Khóa (SoHD, MaMon) nhưng MaMon → TenMon (phụ thuộc vào một phần khóa)</td></tr>
+    <tr><td>3NF</td><td>Đạt 2NF và mọi X → A (A ∉ X): X là siêu khóa <b>hoặc</b> A là thuộc tính khóa</td><td>MaNV → MaPhong → TenPhong (phụ thuộc bắc cầu)</td></tr>
+    <tr><td>BCNF</td><td>Mọi X → A (A ∉ X): X là siêu khóa</td><td>F = {AB → C, C → A}: C không là siêu khóa</td></tr>
+  </table></div>
+  <div class="sim" data-sim="fd"></div>
+  <div class="tip"><p>Máy tính xét 2NF/3NF/BCNF trên các phụ thuộc hàm của F như đề cho (giả sử đã đạt 1NF). Khi làm bài tự luận vẫn phải trình bày từng bước như slide: tính bao đóng, lập bảng Xi, kết luận.</p></div>
+</section>
+
+<!-- ============================ 16. MẸO THI ============================ -->
+<section class="lesson" id="meothi">
+  <h2><span class="no">16</span>Mẹo làm bài thi</h2>
+  <p class="sum">Đọc thấy cụm từ → nghĩ ngay ra mẫu SQL.</p>
+  <div class="tbl-scroll"><table class="ref">
+    <tr><th>Trong đề có</th><th>Mẫu SQL</th><th>Xem</th></tr>
+    <tr><td>“có giá trị từ a đến b”, “chỉ nhận …”</td><td><code>CHECK (x BETWEEN a AND b)</code>, <code>CHECK (x IN (...))</code></td><td><a href="#rbtv">3</a></td></tr>
+    <tr><td>“… bằng … của bảng khác”, “phải lớn hơn ngày … của …”</td><td>Trigger + bảng tầm ảnh hưởng</td><td><a href="#trigger">13</a></td></tr>
+    <tr><td>“trong năm 2024”, “tháng 12”, “quý 2”</td><td><code>YEAR(d) = 2024</code>, <code>MONTH(d) = 12</code>, <code>DATEPART(QUARTER, d) = 2</code></td><td><a href="#ham">6</a></td></tr>
+    <tr><td>“tên bắt đầu bằng / chứa …”</td><td><code>LIKE N'Trà%'</code>, <code>LIKE N'%sữa%'</code></td><td><a href="#select">5</a></td></tr>
+    <tr><td>“không trùng lặp”</td><td><code>SELECT DISTINCT</code></td><td><a href="#select">5</a></td></tr>
+    <tr><td>“cùng với thông tin …” (2 bảng trở lên)</td><td><code>JOIN … ON …</code></td><td><a href="#join">7</a></td></tr>
+    <tr><td>“kể cả … chưa có …”</td><td><code>LEFT JOIN</code> + <code>COUNT(cột bảng phải)</code></td><td><a href="#join">7</a>, <a href="#gomnhom">10</a></td></tr>
+    <tr><td>“chưa từng …”, “không …”</td><td><code>NOT EXISTS</code> / <code>NOT IN</code> (lọc NULL) / <code>EXCEPT</code></td><td><a href="#long">8</a></td></tr>
+    <tr><td>“cả … và …”</td><td><code>INTERSECT</code> hoặc <code>IN</code></td><td><a href="#taphop">9</a></td></tr>
+    <tr><td>“… nhưng không …”</td><td><code>EXCEPT</code> hoặc <code>NOT IN</code></td><td><a href="#taphop">9</a></td></tr>
+    <tr><td>“với mỗi …, cho biết số lượng / tổng”</td><td><code>GROUP BY</code> + hàm gộp</td><td><a href="#gomnhom">10</a></td></tr>
+    <tr><td>“có từ 3 … trở lên”</td><td><code>HAVING COUNT(*) &gt;= 3</code></td><td><a href="#gomnhom">10</a></td></tr>
+    <tr><td>“nhiều nhất / cao nhất”</td><td><code>&gt;= ALL</code>, <code>TOP 1 WITH TIES</code>, <code>= MAX(...)</code></td><td><a href="#nhieunhat">11</a></td></tr>
+    <tr><td>“trong mỗi …, … nhất”</td><td>Truy vấn con tương quan</td><td><a href="#nhieunhat">11</a></td></tr>
+    <tr><td>“tất cả”</td><td>Phép chia: <code>NOT EXISTS</code> lồng <code>NOT EXISTS</code></td><td><a href="#phepchia">12</a></td></tr>
+  </table></div>
+
+  <h3>Đề HK1 2024-2025 (đề 101 – Quản lý cho thuê phòng trọ) giải theo mẫu nào?</h3>
+  <div class="tbl-scroll"><table class="ref">
+    <tr><th>Câu</th><th>Yêu cầu (tóm tắt)</th><th>Mẫu</th><th>Câu tương tự trong đề tổng hợp</th></tr>
+    <tr><td>1</td><td>Tạo CSDL QLPT, khóa chính, khóa ngoại</td><td>CREATE TABLE, PK, FK</td><td><a href="de-thi.html#q1.2">1.2</a></td></tr>
+    <tr><td>2.1</td><td>Diện tích phòng từ 10 đến 50 m²</td><td>CHECK BETWEEN</td><td><a href="de-thi.html#q2.1">2.1</a></td></tr>
+    <tr><td>2.2</td><td>Tình trạng thanh toán chỉ nhận 2 giá trị</td><td>CHECK IN</td><td><a href="de-thi.html#q2.2">2.2</a></td></tr>
+    <tr><td>2.3</td><td>ThanhTien = ChiSoDV × DonGia, trigger cho thao tác thêm</td><td>Trigger mẫu B</td><td><a href="de-thi.html#q2.5">2.5</a></td></tr>
+    <tr><td>3.1</td><td>Phòng giá trên 5 triệu + cư dân ký hợp đồng năm 2024</td><td>JOIN 3 bảng + WHERE</td><td><a href="de-thi.html#q4.10">4.10</a></td></tr>
+    <tr><td>3.2</td><td>Dịch vụ thanh toán trong cả tháng 11 và tháng 12/2024 của HD002</td><td>INTERSECT</td><td><a href="de-thi.html#q4.18">4.18</a></td></tr>
+    <tr><td>3.3</td><td>Phiếu năm 2024 dùng tất cả dịch vụ giá ≤ 150,000</td><td>Phép chia</td><td><a href="de-thi.html#q4.34">4.34</a></td></tr>
+    <tr><td>3.4</td><td>Với mỗi hợp đồng, số phiếu thanh toán chuyển khoản năm 2024</td><td>GROUP BY + COUNT</td><td><a href="de-thi.html#q4.13">4.13</a></td></tr>
+    <tr><td>3.5</td><td>Trong các cư dân ký nhiều hợp đồng nhất, ai trả trên 15 triệu năm 2024</td><td>Lồng “nhiều nhất” + HAVING SUM</td><td><a href="de-thi.html#q4.32">4.32</a></td></tr>
+  </table></div>
+
+  <h3>Checklist trước khi nộp bài</h3>
+  <ul>
+    <li>Chạy lại <b>toàn bộ file từ đầu</b> trên CSDL mới (đổi tên hoặc <code>DROP DATABASE</code>) – bài chạy lỗi giữa chừng rất dễ mất điểm.</li>
+    <li>Có <code>GO</code> trước và sau mỗi <code>CREATE TRIGGER / VIEW / PROCEDURE / FUNCTION</code>.</li>
+    <li>Chuỗi tiếng Việt có <code>N'...'</code>; ngày dạng <code>'yyyymmdd'</code> hoặc đã <code>SET DATEFORMAT DMY</code>.</li>
+    <li>Thứ tự tạo bảng: bảng được tham chiếu trước; ràng buộc được đặt tên rõ ràng.</li>
+    <li>Câu truy vấn có NULL không? Có cần <code>IS NULL</code>, <code>LEFT JOIN</code>, lọc NULL trong <code>NOT IN</code> không?</li>
+    <li>Câu “nhiều nhất” có xử lý trường hợp hòa nhau không (<code>WITH TIES</code> / <code>&gt;= ALL</code>)?</li>
+    <li>Trigger đã thử 1 lệnh sai để thấy báo lỗi chưa? Trigger có dùng <code>inserted</code> theo kiểu nhiều dòng không?</li>
+    <li>Ghi số câu bằng comment: <code>-- Cau 3.2</code> để người chấm dễ tìm.</li>
+  </ul>
+  <div class="apply"><a href="de-thi.html">Mở đề tổng hợp 66 câu</a><a href="sql/QLCF_DeTongHop_LoiGiai.sql" download>Tải file .sql</a></div>
+</section>
+
+</main>
+</div>
+<footer class="foot">Tài liệu ôn tập tự soạn từ các buổi thực hành, slide Trigger, Chương 6 và đề thi các năm. Ví dụ SQL đã chạy thử trên SQL Server 2025 (Developer).</footer>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
