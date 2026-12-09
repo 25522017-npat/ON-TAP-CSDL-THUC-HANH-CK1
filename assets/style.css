@@ -302,6 +302,7 @@ table.matrix-dang td, table.matrix-dang th { text-align: center; }
   .topbar { padding: 8px 14px; gap: 10px; }
   .page { padding: 18px 16px 60px; }
 }
-@media (max-width: 560px) { .brand span { display: none; } .exam-main { padding: 18px 14px 60px; } .exam-toc { top: 50px; } }
+@media (max-width: 560px) { .brand span { display: none; } .exam-main { padding: 18px 14px 60px; } .exam-toc { top: 50px; }
+  table.schema { display: block; overflow-x: auto; } /* bảng lược đồ không bọc khung cuộn (de-thi.html) tự cuộn ngang */ }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
 @media print { .topbar, .toc, .copy, .exam-toc { display: none; } details.sol { display: block; } }

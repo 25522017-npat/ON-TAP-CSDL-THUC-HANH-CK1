@@ -363,7 +363,7 @@
             `<label><input type="radio" name="r${a.id}" data-ans="${a.id}" value="${x}"${v === x ? ' checked' : ''}> ${i ? khong : co}</label>`).join('');
           const input = a.type === 'member' ? yn(`Có, ${a.X} → ${a.Y} ∈ F⁺`, 'Không thuộc F⁺')
             : a.type === '2nf' ? yn('Đạt dạng chuẩn 2', 'Không đạt')
-            : a.type === 'keys' ? `<label>Các khóa: <input type="text" data-ans="${a.id}" value="${esc(v)}" placeholder="VD: BD, BG" autocomplete="off"></label>`
+            : a.type === 'keys' ? `<label>Các khóa: <input type="text" data-ans="${a.id}" value="${esc(v)}" placeholder="các khóa, cách nhau dấu phẩy" autocomplete="off"></label>`
             : `<label>Dạng chuẩn cao nhất: <select data-ans="${a.id}"><option value="">– chọn –</option>${['BCNF', '3NF', '2NF', '1NF'].map(x => `<option${v === x ? ' selected' : ''}>${x}</option>`).join('')}</select></label>`;
           let body = '';
           if (mode === 'lam') body = `<div class="ans-wrap fd-in">${input}</div>`;
