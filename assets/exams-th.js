@@ -1805,7 +1805,8 @@ HAVING COUNT(*) >= ALL (SELECT COUNT(*)
     nhieunhat2: { ten: 'Nhiều/ít nhất + điều kiện tổng', y: [['Tìm đúng nhóm nhiều / ít nhất (>= ALL / <= ALL)', 0.5], ['Tính tổng và lọc ngưỡng trên nhóm đó (HAVING SUM … hoặc truy vấn con)', 0.5]] },
   };
 
-  const X = { SCHEMAS_TH, EXAMS_TH, BAREM_TH };
+  // TH_MAU: mẫu viết RBTV dùng lại trong assets/bank-gen.js (câu tự soạn cho gen đề)
+  const X = { SCHEMAS_TH, EXAMS_TH, BAREM_TH, TH_MAU: { CHECK_TRG, T, FAIL, CHK, NOTE_CHK } };
   if (typeof module !== 'undefined' && module.exports) module.exports = X;
   else Object.assign(root, X);
 })(typeof window !== 'undefined' ? window : globalThis);
