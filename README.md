@@ -44,8 +44,22 @@ on-thi-thuc-hanh-csdl/
 │   └── practice.js     # trang luyện tập: gen đề, thi thử, chấm điểm
 └── sql/
     ├── QLCF_DeTongHop_LoiGiai.sql  # lời giải đề tổng hợp QLCF
-    └── th_*.sql                    # 11 file lời giải đề thực hành các năm
+    ├── th_*.sql                    # 11 file lời giải đề thực hành các năm
+    └── lt_*.sql                    # 6 file lược đồ + dữ liệu mẫu để tự chạy câu SQL phần lý thuyết
 ```
+
+File `lt_*.sql`:
+
+| File | CSDL tạo ra | Dùng cho |
+|---|---|---|
+| `lt_benhvien.sql` | `LT_BENHVIEN` | Đề lý thuyết 2020-2021 (bệnh án điện tử) |
+| `lt_canho.sql` | `LT_CANHO` | Đề lý thuyết 2022-2023 (bán căn hộ trả góp) |
+| `lt_nckh.sql` | `LT_NCKH` | Đề lý thuyết 2023-2024 (nghiên cứu khoa học) |
+| `lt_datve.sql` | `LT_DATVE` | Đề lý thuyết 2024-2025 (đặt vé máy bay) |
+| `lt_thetk.sql` | `LT_THETK` | Câu “thẻ tài khoản” trong gen đề lý thuyết (đề HK1 2017-2018) |
+| `lt_qlda.sql` | `LT_QLDA` | Ví dụ SQL Chương 4 trên trang học theo chương (dữ liệu slide) |
+
+Dữ liệu mẫu do người soạn tự tạo (riêng `lt_qlda.sql` lấy đúng theo slide), có sẵn các trường hợp biên (hòa nhau, NULL, không tham gia…) để kiểm lời giải; lời giải SQL nằm trên web.
 
 ## Xem trên máy
 
@@ -61,6 +75,7 @@ Mở thẳng `index.html` bằng Chrome / Edge / Firefox (nhấp đúp là đư�
 
 - Mở file trong `sql/` bằng SQL Server Management Studio (SSMS) → **Execute (F5)**. Mỗi file tự tạo CSDL của đề.
 - File QLCF: chạy lần 2 thì bỏ comment 2 dòng `USE master; DROP DATABASE QLCF;` ở đầu file để xóa CSDL cũ.
+- File `lt_*.sql`: chỉ tạo bảng và dữ liệu mẫu, rồi bạn tự dán câu SQL trên web vào chạy. Chạy lại thì xóa CSDL cũ trước (`USE master; DROP DATABASE LT_...;`).
 - Đã chạy thử trên SQL Server 2025 (Developer), không có lỗi.
 
 ## Lưu ý
