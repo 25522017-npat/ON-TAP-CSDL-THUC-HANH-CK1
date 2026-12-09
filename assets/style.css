@@ -272,6 +272,25 @@ table.matrix-dang td, table.matrix-dang th { text-align: center; }
 .steps > li::before { content: counter(s); position: absolute; left: 16px; top: 12px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
   background: var(--accent-soft); color: var(--accent); font-weight: 800; font-size: 14px; }
 
+/* ---------- trang luyện tập ---------- */
+.opts { display: grid; gap: 6px; margin: 8px 0 4px; }
+.opt { text-align: left; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); color: var(--ink); font: 15px/1.5 var(--font); cursor: pointer; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt:disabled { cursor: default; }
+.opt.right { background: var(--ok); border-color: var(--okb); } .opt.wrong { background: var(--bad); border-color: var(--badb); }
+.ans { display: block; width: 100%; box-sizing: border-box; min-height: 120px; resize: vertical; margin: 0 0 4px; padding: 10px 12px; border: 1px solid var(--line);
+  border-radius: 8px; background: var(--code-bg); color: var(--ink); font: 14px/1.5 var(--mono); }
+.ans-wrap { padding: 0 16px 14px; }
+.fd-in { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 15px; }
+.fd-in input[type=text], .fd-in select { font: 14px var(--font); padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); }
+.timer-bar { position: sticky; top: 54px; z-index: 6; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; background: var(--bg); padding: 10px 0; border-bottom: 1px solid var(--line); }
+.clock { margin-left: auto; font: 700 22px var(--mono); font-variant-numeric: tabular-nums; color: var(--accent); }
+.clock.low { color: var(--badb); }
+.chk { display: flex; gap: 8px; align-items: flex-start; font-size: 14.5px; margin: 4px 0; cursor: pointer; }
+.chk input { margin-top: 5px; }
+.picks { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 16px; }
+.score { font-size: 30px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+
 /* ---------- responsive ---------- */
 @media (max-width: 980px) {
   .layout { grid-template-columns: 1fr; padding: 0 16px; }

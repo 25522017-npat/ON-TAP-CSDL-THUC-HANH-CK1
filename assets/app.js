@@ -34,8 +34,10 @@
     }
     return out + esc(src.slice(last));
   }
-  $$('code.sql').forEach(c => { c.innerHTML = hl(c.textContent); });
-  $$('pre.code').forEach(p => {
+  // tô màu + nút Copy cho khối code trong root; trang vẽ nội dung động (luyen-tap.html) gọi lại qua window.CSDL.decorate
+  const decorate = (root = document) => {
+  $$('code.sql', root).forEach(c => { c.innerHTML = hl(c.textContent); });
+  $$('pre.code', root).forEach(p => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'copy'; b.textContent = 'Copy';
     b.addEventListener('click', async () => {
@@ -45,6 +47,9 @@
     });
     p.appendChild(b);
   });
+  };
+  decorate();
+  window.CSDL = { decorate };
 
   /* ---------------- trang đề: mở/đóng tất cả lời giải ---------------- */
   const ta = $('.toggle-all');
