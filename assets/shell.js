@@ -28,6 +28,7 @@
   body.insertAdjacentHTML('afterbegin',
     `<header class="topbar">` +
     (body.hasAttribute('data-toc') ? `<button class="menu-btn" type="button" aria-label="Mở mục lục" aria-expanded="false" aria-controls="toc">☰</button>` : '') +
+    `<a class="hub-link" href="https://25522017-npat.github.io/on-thi/" aria-label="Tất cả môn ôn thi" title="Tất cả môn ôn thi">←<span> Tất cả môn</span></a>` +
     `<a class="brand" href="index.html">CSDL<span>ôn thi cuối kỳ</span></a>` +
     `<nav class="site-nav" aria-label="Trang">${desk}</nav>` +
     `<button class="site-btn" type="button" aria-expanded="false" aria-controls="site-menu">Menu</button>` +
