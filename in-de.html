@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In đề thi thử lý thuyết – Ôn thi CSDL cuối kỳ</title>
+<meta name="description" content="Bản in A4 của đề thi thử lý thuyết cuối kỳ CSDL (chỉ có đề, không có đáp án).">
+<script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="exam" data-page="inde">
+<script src="assets/shell.js"></script>
+
+<main class="exam-main">
+  <div class="in-bar"><span id="pick" class="exam-toc"></span><button type="button" class="btn primary" onclick="print()">In / lưu PDF</button></div>
+  <p class="muted in-bar">Khi in: chọn khổ A4, lề mặc định, bỏ tick “Đầu trang và chân trang”. Đề không kèm đáp án.</p>
+  <article class="paper" id="paper"><noscript>Trang in đề cần bật JavaScript.</noscript></article>
+</main>
+
+<script src="assets/exams-lt.js"></script>
+<script src="assets/exams-thu.js"></script>
+<script>
+(function () {
+  'use strict';
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const d2 = x => String(Math.round(x * 100) / 100).replace('.', ',');
+  const diem = x => `(${d2(x)} điểm)`;
+  const de = deThu(location.hash.slice(1)) || deThu(THI_THU[0].id);
+  addEventListener('hashchange', () => location.reload());
+  document.title = `${de.ten} – đề thi thử CSDL`;
+  document.getElementById('pick').innerHTML = THI_THU.map(d => `<a href="#${d.id}"${d.id === de.id ? ' class="on" aria-current="true"' : ''}>${esc(d.ten)}</a>`).join('');
+
+  const rb = de.cau[0], sql = de.cau.slice(1, 7), fd = de.cau.slice(7);
+  const tong = xs => xs.reduce((s, c) => s + c.pts, 0);
+  let h = `<table class="p-head"><tr><td>ĐỀ THI THỬ – TỰ ÔN TẬP<br><b>MÔN CƠ SỞ DỮ LIỆU</b></td>` +
+    `<td><b>ĐỀ THI THỬ CUỐI HỌC KỲ</b><br><b>MÔN: CƠ SỞ DỮ LIỆU</b><br>Thời gian làm bài: 90 phút</td></tr></table>` +
+    `<p class="p-c"><b>${esc(de.ten.toUpperCase())}</b></p>` +
+    `<p class="p-c"><i>(Không được sử dụng tài liệu${de.id[0] === 't' ? ' – chép lại từ ' + esc(de.nguon.replace(' (đề thật)', '')) : ''})</i></p>`;
+  h += `<p><b>Câu 1.</b> ${esc(de.schema.intro)} <b>${diem(tong([rb, ...sql]))}</b></p>` +
+    de.schema.rels.map(r => `<div class="p-rel"><p><b>${r.ten}</b> (${r.attrs.map(a => r.pk.includes(a) ? `<u>${a}</u>` : a).join(', ')})</p><p><i>Tân từ:</i> ${esc(r.tanTu)}</p></div>`).join('') +
+    (de.schema.note ? `<p><i>${esc(de.schema.note)}</i></p>` : '');
+  h += `<div class="p-keep"><p><b>1.1.</b> ${esc(rb.q)} ${diem(rb.pts)}</p>` + rb.extra.map((x, i) => `<p class="${i ? 'p-luu' : 'p-rb'}">${esc(x)}</p>`).join('') + '</div>';
+  h += `<p><b>1.2.</b> ${esc(SQLQ)} ${diem(tong(sql))}</p>` +
+    sql.map(c => `<p class="p-q"><b>${c.id.slice(-1)}.</b> ${esc(c.q)} ${diem(c.pts)}</p>`).join('');
+  const [dau, ...fdl] = de.fdQ.split('\n');
+  h += `<div class="p-fd"><p><b>Câu 2.</b> ${esc(dau)} <b>${diem(tong(fd))}</b></p>${fdl.map(l => `<p class="p-c">${esc(l)}</p>`).join('')}</div>` +
+    fd.map(c => `<p class="p-q"><b>${c.id}.</b> ${esc(c.q)} ${diem(c.pts)}</p>`).join('');
+  h += '<p class="p-c p-het">————————— Hết —————————</p>';
+  document.getElementById('paper').innerHTML = h;
+})();
+</script>
+</body>
+</html>

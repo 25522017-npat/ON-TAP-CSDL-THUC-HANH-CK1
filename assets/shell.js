@@ -7,6 +7,7 @@
       { id: 'lt', label: 'Học theo chương', href: 'ly-thuyet.html', note: 'Ch1–6, trọng tâm SQL, RBTV, dạng chuẩn' },
       { id: 'dangbai', label: 'Dạng bài cuối kỳ', href: 'dang-bai.html', note: 'Khung đề, từ khóa → cách giải' },
       { id: 'delt', label: 'Đề lý thuyết các năm', href: 'de-ly-thuyet.html', note: '8 mã đề 2020 → 2025 + lời giải' },
+      { id: 'thithu', label: 'Thi thử từng câu', href: 'thi-thu.html', note: '4 đề, không hiện đáp án, in PDF' },
     ] },
     { label: 'Thực hành', items: [
       { id: 'th', label: 'Bài học SQL Server', href: 'thuc-hanh.html', note: '17 bài, 16 mô phỏng' },
